@@ -5,6 +5,10 @@ void mainLoop() {
 	std::string input;
 	std::cout << "$ ";
 	while (std::getline(std::cin, input)) {
+		
+		if (input == "exit")
+			break;
+
 		std::cerr << input << ": command not found" << std::endl;
 		std::cout << "$ ";
 	}
