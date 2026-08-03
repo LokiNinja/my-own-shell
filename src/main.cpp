@@ -8,8 +8,12 @@ void mainLoop() {
 		
 		if (input == "exit")
 			break;
+		else if (input.starts_with("echo ")) {
+			std::cout << input.erase(0, 5) << std::endl;
+		}
+		else
+			std::cerr << input << ": command not found" << std::endl;
 
-		std::cerr << input << ": command not found" << std::endl;
 		std::cout << "$ ";
 	}
 }
