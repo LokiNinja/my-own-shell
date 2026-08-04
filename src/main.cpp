@@ -1,6 +1,6 @@
 #include <iostream>
 
-#include "../headers/shell.h"
+#include "shell.h"
 
 int main() {
 

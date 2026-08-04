@@ -1,21 +1,55 @@
-#include <string>
 #include <iostream>
+#include <algorithm>
+#include <sstream>
 
-#include "../headers/shell.h"
+#include "shell.h"
+#include "commands/command_exceptions.h"
+#include "commands/command_factory.h"
+#include "commands/command.h"
+#include "commands/command_names.h"
+
 
 void shell::run() {
+	
+	const command_factory& commands = command_factory::instance();
 	std::string input;
+	
 	std::cout << "$ ";
+	
 	while (std::getline(std::cin, input)) {
 
-		if (input == "exit")
+		if (input == command_names::EXIT)
 			break;
-		else if (input.starts_with("echo ")) {
-			std::cout << input.erase(0, 5) << std::endl;
+
+		std::vector<std::string> command_and_args = process_input(input);
+
+		if (command_and_args.size() == 0)
+			continue;
+		
+		try {
+			command_ptr<command> to_execute = commands.get(command_and_args[0]);
+			to_execute->run(command_and_args);
 		}
-		else
-			std::cerr << input << ": command not found" << std::endl;
+		catch (const command_not_found& ex) {
+			std::cerr << ex.what() << ": not found" << std::endl;
+		}
+		catch (const std::runtime_error& ex) {
+			std::cerr << ex.what() << std::endl;
+		}
 
 		std::cout << "$ ";
 	}
+}
+
+std::vector<std::string> shell::process_input(const std::string& input) {
+	std::vector<std::string> tokens;
+
+	std::istringstream iss(input);
+	std::string token;
+
+	while (iss >> token) {
+		tokens.push_back(std::move(token));
+	}
+
+	return tokens;
 }
