@@ -1,8 +1,7 @@
 
 #include "commands/command_factory.h"
-#include "commands/command_names.h"
-#include "commands/echo_command.h"
 #include "commands/command_exceptions.h"
+#include "commands/command.h"
 
 
 command_ptr<command> command_factory::get(const std::string& command_name) const {

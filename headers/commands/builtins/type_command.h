@@ -4,8 +4,8 @@
 #include <string_view>
 #include <string>
 
-#include "command_names.h"
-#include "command.h"
+#include "../command_names.h"
+#include "../command.h"
 
 class type_command : public command {
 public:
@@ -16,7 +16,6 @@ public:
 
 private:
 	bool check_builtins(const std::string& arg) const;
-	void check_path(const std::string& arg) const;
 };
 
 #endif

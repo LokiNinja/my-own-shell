@@ -3,8 +3,8 @@
 
 #include <string_view>
 
-#include "command.h"
-#include "command_names.h"
+#include "../command.h"
+#include "../command_names.h"
 
 class echo_command : public command {
 

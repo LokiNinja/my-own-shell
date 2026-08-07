@@ -8,7 +8,7 @@
 namespace string_utilities {
 
     template <std::forward_iterator It>
-    inline std::string join(It begin, It end) {
+    inline std::string join(It begin, It end, const char delimiter) {
 
         if (begin == end)
             return {};
@@ -16,7 +16,7 @@ namespace string_utilities {
         std::string result = *begin++;
 
         while (begin != end) {
-            result += ' ';
+            result += delimiter;
             result += *begin++;
         }
 

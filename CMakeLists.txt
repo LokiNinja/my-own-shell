@@ -10,7 +10,7 @@ file(GLOB_RECURSE SOURCE_FILES
     src/*.cpp
 )
 
-add_executable(shell ${SOURCE_FILES} "headers/commands/type_command.h" "src/commands/type_command.cpp")
+add_executable(shell ${SOURCE_FILES})
 
 target_include_directories(shell PRIVATE
     headers
