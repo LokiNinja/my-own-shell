@@ -7,14 +7,14 @@
 #include <string_view>
 #include <optional>
 
-#include "singleton.h"
+#include "utilities/singleton.h"
 
 class command;
 
 template <typename T = command, typename = std::enable_if_t<std::is_base_of_v<command, T>>>
 using command_ptr = std::unique_ptr<T>;
 
-using command_creator = std::function<command_ptr<command>()>;
+using command_creator = std::function<command_ptr<>()>;
 
 class command_factory : public singleton<command_factory> {
 	friend class singleton<command_factory>;

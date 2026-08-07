@@ -9,11 +9,9 @@
 #include "utilities/string_utilities.h"
 #include "utilities/file_utilities.h"
 
-namespace fs = std::filesystem;
-
 namespace {
 	bool registered = []() -> bool {
-		command_factory::instance().register_command(command_names::TYPE, []() -> command_ptr<command> { return std::make_unique<type_command>(); });
+		command_factory::instance().register_command(command_names::TYPE, []() -> command_ptr<> { return std::make_unique<type_command>(); });
 		return true;
 	}();
 }

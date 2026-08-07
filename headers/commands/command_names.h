@@ -8,6 +8,7 @@ public:
 	inline static std::string_view ECHO = "echo";
 	inline static std::string_view TYPE = "type";
 	inline static std::string_view EXIT = "exit";
+	inline static std::string_view PWD = "pwd";
 };
 
 #endif
