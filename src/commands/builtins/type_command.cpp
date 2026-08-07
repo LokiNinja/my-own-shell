@@ -45,12 +45,10 @@ bool type_command::check_builtins(const std::string& arg) const {
 		return true;
 	}
 
-	try {
-		auto command = command_factory::instance().get(arg);
-	}
-	catch (const command_not_found& ex) {
+	auto command = command_factory::instance().get(arg);
+
+	if (!command)
 		return false;
-	}
 
 	std::cout << arg << " is a shell builtin" << std::endl;
 	return true;

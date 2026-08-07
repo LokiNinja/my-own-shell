@@ -4,12 +4,12 @@
 #include "commands/command.h"
 
 
-command_ptr<command> command_factory::get(const std::string& command_name) const {
+std::optional<command_ptr<>> command_factory::get(const std::string& command_name) const {
 	
 	auto it = command_registry.find(command_name);
 	
 	if (it == command_registry.end())
-		throw command_not_found(command_name);
+		return std::nullopt;
 
 	return it->second();
 }

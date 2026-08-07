@@ -8,6 +8,7 @@
 #include "commands/command.h"
 #include "commands/command_names.h"
 #include "utilities/file_utilities.h"
+#include "commands/external_command_runner.h"
 
 
 void shell::run() {
@@ -24,18 +25,22 @@ void shell::run() {
 
 		std::vector<std::string> command_and_args = process_input(input);
 
-		if (command_and_args.size() == 0)
+		if (command_and_args.empty())
 			continue;
+
 		try {
-			try {
-				command_ptr<command> to_execute = commands.get(command_and_args[0]);
-				to_execute->run(command_and_args);
+			auto to_execute = commands.get(command_and_args[0]);
+
+			if (to_execute) {
+				to_execute.value()->run(command_and_args);
 			}
-			catch (const command_not_found& ex) {
+			else {
 				auto path = file_utilities::find_in_path(command_and_args[0], file_utilities::IS_EXECUTABLE);
 
 				if (!path)
 					throw command_not_found(command_and_args[0]);
+
+				external_command_runner::try_run(command_and_args);
 			}
 		}
 		catch (const command_not_found& ex) {

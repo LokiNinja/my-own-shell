@@ -5,12 +5,13 @@
 #include <functional>
 #include <memory>
 #include <string_view>
+#include <optional>
 
 #include "singleton.h"
 
 class command;
 
-template <typename T, typename = std::enable_if_t<std::is_base_of_v<command, T>>>
+template <typename T = command, typename = std::enable_if_t<std::is_base_of_v<command, T>>>
 using command_ptr = std::unique_ptr<T>;
 
 using command_creator = std::function<command_ptr<command>()>;
@@ -30,7 +31,7 @@ public:
 	command_factory(command_factory&&) = delete;
 	command_factory& operator=(command_factory&&) = delete;
 
-	command_ptr<command> get(const std::string& command_name) const;
+	std::optional<command_ptr<>> get(const std::string& command_name) const;
 
 	void register_command(const std::string_view command_name, command_creator creator);
 };
