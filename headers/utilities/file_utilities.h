@@ -23,7 +23,9 @@ namespace file_utilities {
 			(permissions & fs::perms::others_exec) != fs::perms::none);
 	};
 
-	inline std::optional<std::string> find(std::string_view file_name, std::string_view directory, predicate pred = [](const fs::directory_entry&) -> bool { return true;  }) {
+	inline const static predicate ALL = [](const fs::directory_entry&) -> bool { return true;  };
+
+	inline std::optional<std::string> find(std::string_view file_name, std::string_view directory, predicate pred = ALL) {
 		
 		if (!fs::exists(directory) || !fs::is_directory(directory))
 			return std::nullopt;
@@ -42,7 +44,7 @@ namespace file_utilities {
 		return std::nullopt;
 	}
 
-	inline std::optional<std::string> find_in_path(std::string_view file_name, predicate pred = [](const fs::directory_entry&) -> bool { return true;  }) {
+	inline std::optional<std::string> find_in_path(std::string_view file_name, predicate pred = ALL) {
 
 		const char* raw_path = std::getenv("PATH");
 

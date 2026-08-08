@@ -11,7 +11,7 @@
 
 namespace {
 	bool registered = []() -> bool {
-		command_factory::instance().register_command(command_names::TYPE, []() -> command_ptr<> { return std::make_unique<type_command>(); });
+		command_factory::instance().register_command(type_command::NAME, []() -> command_ptr<> { return std::make_unique<type_command>(); });
 		return true;
 	}();
 }
@@ -19,7 +19,7 @@ namespace {
 void type_command::run(const std::vector<std::string>& arguments) {
 
 	if (arguments.size() != 2)
-		throw command_usage_error("invalid arguments. usage: type <arg1>");
+		throw invalid_argument_count(NAME, { "command" });
 
 	bool is_builtin = check_builtins(arguments[1]);
 

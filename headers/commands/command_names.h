@@ -9,6 +9,7 @@ public:
 	inline static std::string_view TYPE = "type";
 	inline static std::string_view EXIT = "exit";
 	inline static std::string_view PWD = "pwd";
+	inline static std::string_view CD = "cd";
 };
 
 #endif

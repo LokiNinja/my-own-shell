@@ -7,9 +7,14 @@
 
 namespace external_command_runner {
 
-	void try_run(std::vector<std::string> &command_and_args) {
+	void try_run(std::vector<std::string> &arguments) {
 
-		std::string full_command = string_utilities::join(command_and_args.begin(), command_and_args.end(), ' ');
+		auto path = file_utilities::find_in_path(arguments[0], file_utilities::IS_EXECUTABLE);
+
+		if (!path)
+			throw command_not_found(arguments[0]);
+
+		std::string full_command = string_utilities::join(arguments.begin(), arguments.end(), ' ');
 
 		std::system(full_command.c_str());
 	}

@@ -10,7 +10,7 @@ class pwd_command : public command {
 public:
 	void run(const std::vector<std::string> &arguments) override;
 
-	inline static const std::string_view name = command_names::PWD;
+	inline static const std::string_view NAME = command_names::PWD;
 };
 
 #endif

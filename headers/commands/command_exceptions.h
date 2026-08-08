@@ -2,6 +2,8 @@
 #define COMMAND_EXCEPTIONS_H_
 
 #include <stdexcept>
+#include <string>
+#include <algorithm>
 
 class command_error : public std::runtime_error {
 public:
@@ -10,12 +12,29 @@ public:
 
 class command_not_found : public command_error {
 public:
-    using command_error::command_error;
+    explicit command_not_found(std::string_view command_name) : command_error(build_message(command_name)) {}
+
+private:
+    inline static std::string build_message(std::string_view command_name) {
+        return std::string(command_name) + ": not found";
+    }
 };
 
-class command_usage_error : public command_error {
+class invalid_argument_count : public command_error {
 public:
-    using command_error::command_error;
+    explicit invalid_argument_count(std::string_view command_name, const std::vector<std::string_view>& argument_names) : command_error(build_message(command_name, argument_names)) {}
+
+private:
+    inline static std::string build_message(std::string_view command_name, const std::vector<std::string_view>& argument_names) {
+
+        std::string message = "invalid number of arguments. usage: " + std::string(command_name);
+
+        std::for_each(argument_names.begin(), argument_names.end(), [&message](std::string_view next_argument) {
+            message += " <" + std::string(next_argument) + ">";
+        });
+        
+        return message;
+    }
 };
 
 #endif

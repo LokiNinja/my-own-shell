@@ -35,16 +35,8 @@ void shell::run() {
 				to_execute.value()->run(command_and_args);
 			}
 			else {
-				auto path = file_utilities::find_in_path(command_and_args[0], file_utilities::IS_EXECUTABLE);
-
-				if (!path)
-					throw command_not_found(command_and_args[0]);
-
 				external_command_runner::try_run(command_and_args);
 			}
-		}
-		catch (const command_not_found& ex) {
-			std::cerr << ex.what() << ": not found" << std::endl; 
 		}
 		catch (const std::runtime_error& ex) {
 			std::cerr << ex.what() << std::endl;
