@@ -25,6 +25,9 @@ std::vector<std::string> lexer::tokenize() {
 			else if (current_character() == special_characters::DOUBLE_QUOTE) {
 				consume_double_quotes(current_token);
 			}
+			else if (current_character() == special_characters::BACKSLASH) {
+				consume_escape_sequence(current_token);
+			}
 			else {
 				consume_characters(current_token);
 			}
@@ -79,6 +82,13 @@ void lexer::consume_characters(std::string& token) {
 		token += current_character();
 		current_pos++;
 	}
+}
+
+void lexer::consume_escape_sequence(std::string& token) {
+	current_pos++;
+	if (!at_end())
+		token += current_character();
+	current_pos++;
 }
 
 bool lexer::is_special() const {

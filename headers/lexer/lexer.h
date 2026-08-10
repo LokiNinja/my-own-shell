@@ -27,9 +27,10 @@ private:
 	std::vector<std::string> tokens;
 	std::string input;
 	size_t current_pos = 0;
-	inline static constexpr std::array<char, 2> lexer_characters = 
+	inline static constexpr std::array<char, 3> lexer_characters = 
 		{	special_characters::SINGLE_QUOTE,
-			special_characters::DOUBLE_QUOTE };
+			special_characters::DOUBLE_QUOTE,
+			special_characters::BACKSLASH };
 
 	bool at_end() const;
 	void skip_whitespace();
@@ -38,6 +39,7 @@ private:
 	void consume_quotes(std::string&);
 	void consume_double_quotes(std::string&);
 	void consume_characters(std::string&);
+	void consume_escape_sequence(std::string&);
 	bool is_special() const;
 };
 
