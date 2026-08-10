@@ -27,13 +27,16 @@ private:
 	std::vector<std::string> tokens;
 	std::string input;
 	size_t current_pos = 0;
-	inline static constexpr std::array<char, 1> lexer_characters = { special_characters::SINGLE_QUOTE };
+	inline static constexpr std::array<char, 2> lexer_characters = 
+		{	special_characters::SINGLE_QUOTE,
+			special_characters::DOUBLE_QUOTE };
 
 	bool at_end() const;
 	void skip_whitespace();
 	char current_character() const;
 	void reset_state();
 	void consume_quotes(std::string&);
+	void consume_double_quotes(std::string&);
 	void consume_characters(std::string&);
 	bool is_special() const;
 };

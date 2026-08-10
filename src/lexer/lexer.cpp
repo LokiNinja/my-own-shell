@@ -22,6 +22,9 @@ std::vector<std::string> lexer::tokenize() {
 			if (current_character() == special_characters::SINGLE_QUOTE) {
 				consume_quotes(current_token);
 			}
+			else if (current_character() == special_characters::DOUBLE_QUOTE) {
+				consume_double_quotes(current_token);
+			}
 			else {
 				consume_characters(current_token);
 			}
@@ -53,6 +56,16 @@ void lexer::reset_state() {
 void lexer::consume_quotes(std::string& token) {
 	current_pos++;
 	while (!at_end() && current_character() != special_characters::SINGLE_QUOTE) {
+		token += current_character();
+		current_pos++;
+	}
+	if (!at_end())
+		current_pos++;
+}
+
+void lexer::consume_double_quotes(std::string& token) {
+	current_pos++;
+	while (!at_end() && current_character() != special_characters::DOUBLE_QUOTE) {
 		token += current_character();
 		current_pos++;
 	}

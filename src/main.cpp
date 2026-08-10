@@ -10,4 +10,6 @@ int main() {
 	shell my_shell;
 
 	my_shell.run();
+
+	return 0;
 }

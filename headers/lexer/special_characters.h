@@ -3,7 +3,8 @@
 
 namespace special_characters {
 
-	constexpr const char SINGLE_QUOTE = '\'';
+	constexpr char SINGLE_QUOTE = '\'';
+	constexpr char DOUBLE_QUOTE = '\"';
 }
 
 #endif
