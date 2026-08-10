@@ -15,7 +15,7 @@ public:
     explicit command_not_found(std::string_view command_name) : command_error(build_message(command_name)) {}
 
 private:
-    inline static std::string build_message(std::string_view command_name) {
+    static std::string build_message(std::string_view command_name) {
         return std::string(command_name) + ": not found";
     }
 };
@@ -25,7 +25,7 @@ public:
     explicit invalid_argument_count(std::string_view command_name, const std::vector<std::string_view>& argument_names) : command_error(build_message(command_name, argument_names)) {}
 
 private:
-    inline static std::string build_message(std::string_view command_name, const std::vector<std::string_view>& argument_names) {
+    static std::string build_message(std::string_view command_name, const std::vector<std::string_view>& argument_names) {
 
         std::string message = "invalid number of arguments. usage: " + std::string(command_name);
 

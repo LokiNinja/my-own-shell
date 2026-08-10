@@ -20,7 +20,7 @@ public:
 
 	void run(const std::vector<std::string>& arguments) override;
 
-	inline static const std::string_view NAME = command_names::ECHO;
+	constexpr static const std::string_view NAME = command_names::ECHO;
 };
 
 #endif

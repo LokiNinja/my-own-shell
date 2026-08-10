@@ -1,14 +1,11 @@
 #include <iostream>
-#include <algorithm>
-#include <sstream>
 
 #include "shell.h"
-#include "commands/command_exceptions.h"
 #include "commands/command_factory.h"
 #include "commands/command.h"
 #include "commands/command_names.h"
-#include "utilities/file_utilities.h"
 #include "commands/external_command_runner.h"
+#include "lexer/lexer.h"
 
 
 void shell::run() {
@@ -23,7 +20,7 @@ void shell::run() {
 		if (input == command_names::EXIT)
 			break;
 
-		std::vector<std::string> command_and_args = process_input(input);
+		std::vector<std::string> command_and_args = lexer(input).tokenize();
 
 		if (command_and_args.empty())
 			continue;
@@ -44,17 +41,4 @@ void shell::run() {
 
 		std::cout << "$ ";
 	}
-}
-
-std::vector<std::string> shell::process_input(const std::string& input) {
-	std::vector<std::string> tokens;
-
-	std::istringstream iss(input);
-	std::string token;
-
-	while (iss >> token) {
-		tokens.push_back(std::move(token));
-	}
-
-	return tokens;
 }

@@ -1,0 +1,41 @@
+#ifndef LEXER_H_
+#define LEXER_H_
+
+#include <vector>
+#include <string>
+#include <array>
+
+#include "lexer/special_characters.h"
+
+class lexer {
+public:
+	lexer() = delete;
+	virtual ~lexer() = default;
+
+	lexer(const lexer&) = delete;
+	lexer& operator=(const lexer&) = delete;
+
+	lexer(lexer&&) = delete;
+	lexer& operator=(lexer&&) = delete;
+
+	lexer(const std::string& input) : input(input) {}
+
+	std::vector<std::string> tokenize();
+
+private:
+
+	std::vector<std::string> tokens;
+	std::string input;
+	size_t current_pos = 0;
+	inline static constexpr std::array<char, 1> lexer_characters = { special_characters::SINGLE_QUOTE };
+
+	bool at_end() const;
+	void skip_whitespace();
+	char current_character() const;
+	void reset_state();
+	void consume_quotes(std::string&);
+	void consume_characters(std::string&);
+	bool is_special() const;
+};
+
+#endif

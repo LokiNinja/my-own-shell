@@ -12,7 +12,7 @@ public:
 
 	void run(const std::vector<std::string>& arguments) override;
 
-	inline static const std::string_view NAME = command_names::CD;
+	constexpr static const std::string_view NAME = command_names::CD;
 };
 
 #endif

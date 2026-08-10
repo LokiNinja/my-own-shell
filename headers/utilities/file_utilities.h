@@ -15,7 +15,7 @@ namespace file_utilities {
 
 	using predicate = std::function<bool(const fs::directory_entry&)>;
 
-	inline const static predicate IS_EXECUTABLE = [](const fs::directory_entry& entry) -> bool {
+	inline static const predicate IS_EXECUTABLE = [](const fs::directory_entry& entry) -> bool {
 
 		auto permissions = entry.status().permissions();
 		return ((permissions & fs::perms::owner_exec) != fs::perms::none ||
@@ -23,7 +23,7 @@ namespace file_utilities {
 			(permissions & fs::perms::others_exec) != fs::perms::none);
 	};
 
-	inline const static predicate ALL = [](const fs::directory_entry&) -> bool { return true;  };
+	inline static const predicate ALL = [](const fs::directory_entry&) -> bool { return true;  };
 
 	inline std::optional<std::string> find(std::string_view file_name, std::string_view directory, predicate pred = ALL) {
 		

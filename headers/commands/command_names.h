@@ -3,13 +3,12 @@
 
 #include <string_view>
 
-class command_names {
-public:
-	inline static std::string_view ECHO = "echo";
-	inline static std::string_view TYPE = "type";
-	inline static std::string_view EXIT = "exit";
-	inline static std::string_view PWD = "pwd";
-	inline static std::string_view CD = "cd";
+namespace command_names {
+	constexpr std::string_view ECHO = "echo";
+	constexpr std::string_view TYPE = "type";
+	constexpr std::string_view EXIT = "exit";
+	constexpr std::string_view PWD = "pwd";
+	constexpr std::string_view CD = "cd";
 };
 
 #endif
