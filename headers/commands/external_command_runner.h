@@ -16,7 +16,7 @@ namespace external_command_runner {
 
 		auto path = file_utilities::find_in_path(arguments[0], file_utilities::IS_EXECUTABLE);
 
-		if (!path)
+		if (!path.has_value())
 			throw command_not_found(arguments[0]);
 
 		std::vector<char*> converted_arguments;

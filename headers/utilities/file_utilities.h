@@ -59,8 +59,8 @@ namespace file_utilities {
 
 			auto path = find(file_name, directory, pred);
 			
-			if (path)
-				return std::optional(path);
+			if (path.has_value())
+				return path;
 
 		}
 		return std::nullopt;
