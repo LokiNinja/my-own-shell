@@ -1,18 +1,23 @@
 #ifndef CD_COMMAND_H_
 #define CD_COMMAND_H_
 
-#include <string_view>
 #include <string>
 
-#include "../command_names.h"
-#include "../command.h"
+#include "../typed_command.h"
 
-class cd_command : public command {
+class cd_command : public typed_command<"cd"> {
 public:
 
-	void run(const std::vector<std::string>& arguments) override;
+	cd_command() = default;
+	~cd_command() = default;
 
-	constexpr static const std::string_view NAME = command_names::CD;
+	cd_command& operator=(const cd_command&) = delete;
+	cd_command(const cd_command&) = delete;
+
+	cd_command(cd_command&&) = delete;
+	cd_command& operator=(cd_command&&) = delete;
+
+	void run(const std::vector<std::string>& arguments) override;
 };
 
 #endif

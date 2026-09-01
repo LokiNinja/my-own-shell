@@ -1,18 +1,21 @@
 #ifndef TYPE_COMMAND_H_
 #define TYPE_COMMAND_H_
 
-#include <string_view>
-#include <string>
+#include "../typed_command.h"
 
-#include "../command_names.h"
-#include "../command.h"
-
-class type_command : public command {
+class type_command : public typed_command<"type"> {
 public:
+	type_command() = default;
+	~type_command() = default;
+
+	type_command(const type_command&) = delete;
+	type_command& operator=(const type_command&) = delete;
+
+	type_command(type_command&&) = delete;
+	type_command& operator=(type_command&&) = delete;
+
 
 	void run(const std::vector<std::string>& arguments) override;
-
-	constexpr static const std::string_view NAME = command_names::TYPE;
 
 private:
 	bool check_builtins(const std::string& arg) const;

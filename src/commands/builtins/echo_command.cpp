@@ -7,7 +7,7 @@
 
 namespace {
 	bool registered = []() -> bool{
-		command_factory::instance().register_command(echo_command::NAME, []() -> command_ptr<> { return std::make_unique<echo_command>(); });
+		command_factory::instance().register_command(echo_command::NAME, []() -> command_ptr { return std::make_unique<echo_command>(); });
 		return true;
 	}();
 }

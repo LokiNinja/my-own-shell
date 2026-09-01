@@ -1,12 +1,11 @@
 #ifndef LEXER_H_
 #define LEXER_H_
 
-#include <vector>
 #include <string>
 #include <span>
 #include <optional>
 
-#include "lexer/special_characters.h"
+#include "tokens/token.h"
 
 class lexer {
 public:
@@ -17,7 +16,7 @@ public:
 	};
 
 	lexer() = delete;
-	virtual ~lexer() = default;
+	~lexer() = default;
 
 	lexer(const lexer&) = delete;
 	lexer& operator=(const lexer&) = delete;
@@ -25,13 +24,12 @@ public:
 	lexer(lexer&&) = delete;
 	lexer& operator=(lexer&&) = delete;
 
-	lexer(const std::string& input) : input(input) {}
+	explicit lexer(std::string&& input) : input(std::move(input)) {}
 
-	std::vector<std::string> tokenize();
+	std::vector<token_ptr> tokenize();
 
 private:
 
-	std::vector<std::string> tokens;
 	std::string input;
 	size_t current_pos = 0;
 
@@ -39,11 +37,13 @@ private:
 	void skip_whitespace();
 	const char current_character() const;
 	void reset_state();
-	void consume_quotes(std::string& token);
-	void consume_double_quotes(std::string& token);
-	void consume_characters(std::string& token);
-	void consume_escape_sequence(std::string& token, escape_mode mode);
-	void escape_one(std::string& token);
+	token_ptr consume_word();
+	void consume_quotes(std::string& token_string);
+	void consume_double_quotes(std::string& token_string);
+	void consume_characters(std::string& token_string);
+	token_ptr consume_stdout_redirect();
+	void consume_escape_sequence(std::string& token_string, escape_mode mode);
+	void escape_one(std::string& token_string);
 	bool is_one_of(const char c, std::span<const char> characters) const;
 	std::optional<const char> peek() const;
 };

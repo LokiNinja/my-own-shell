@@ -1,16 +1,21 @@
 #ifndef PWD_COMMAND_H_
 #define PWD_COMMAND_H_
 
-#include <string_view>
+#include "../typed_command.h"
 
-#include "../command_names.h"
-#include "../command.h"
-
-class pwd_command : public command {
+class pwd_command : public typed_command<"pwd"> {
 public:
-	void run(const std::vector<std::string> &arguments) override;
+	pwd_command() = default;
+	~pwd_command() = default;
 
-	constexpr static const std::string_view NAME = command_names::PWD;
+	pwd_command(const pwd_command&) = delete;
+	pwd_command& operator=(const pwd_command&) = delete;
+
+	pwd_command(pwd_command&&) = delete;
+	pwd_command& operator=(pwd_command&&) = delete;
+
+
+	void run(const std::vector<std::string> &arguments) override;
 };
 
 #endif

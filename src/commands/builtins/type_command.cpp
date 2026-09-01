@@ -11,7 +11,7 @@
 
 namespace {
 	bool registered = []() -> bool {
-		command_factory::instance().register_command(type_command::NAME, []() -> command_ptr<> { return std::make_unique<type_command>(); });
+		command_factory::instance().register_command(type_command::NAME, []() -> command_ptr { return std::make_unique<type_command>(); });
 		return true;
 	}();
 }
@@ -38,7 +38,7 @@ void type_command::run(const std::vector<std::string>& arguments) {
 
 bool type_command::check_builtins(const std::string& arg) const {
 
-	if (arg == command_names::EXIT) {
+	if (arg == "exit") {
 		std::cout << arg << " is a shell builtin" << std::endl;
 		return true;
 	}

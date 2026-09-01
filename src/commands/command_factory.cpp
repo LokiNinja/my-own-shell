@@ -4,7 +4,7 @@
 #include "commands/command.h"
 
 
-std::optional<command_ptr<>> command_factory::get(const std::string& command_name) const {
+std::optional<command_ptr> command_factory::get(const std::string& command_name) const {
 	
 	auto it = command_registry.find(command_name);
 	

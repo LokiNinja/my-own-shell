@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 #include <sstream>
+#include <string_view>
 
 namespace string_utilities {
 
@@ -34,6 +35,22 @@ namespace string_utilities {
 
         return result;
     }
+
+    template<std::size_t N>
+    struct fixed_string {
+        char value[N];
+
+        consteval fixed_string(const char (& str)[N]) {
+            
+            for (std::size_t i = 0; i < N; i++) {
+                value[i] = str[i];
+            }
+        }
+
+        constexpr operator std::string_view() const {
+            return { value, N - 1 };
+        }
+    };
 
 };
 

@@ -29,7 +29,7 @@ private:
 
         std::string message = "invalid number of arguments. usage: " + std::string(command_name);
 
-        std::for_each(argument_names.begin(), argument_names.end(), [&message](std::string_view next_argument) {
+        std::ranges::for_each(argument_names, [&message](std::string_view next_argument) {
             message += " <" + std::string(next_argument) + ">";
         });
         

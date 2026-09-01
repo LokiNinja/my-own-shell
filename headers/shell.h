@@ -17,8 +17,6 @@ public:
 
     void run();
 
-private:
-    std::vector<std::string> process_input(const std::string& input);
 };
 
 #endif
