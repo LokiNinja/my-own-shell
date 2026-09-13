@@ -1,9 +1,6 @@
 #ifndef SHELL_H_
 #define SHELL_H_
 
-#include <vector>
-#include <string>
-
 class shell {
 public:
     shell() = default;

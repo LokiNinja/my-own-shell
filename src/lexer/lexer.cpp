@@ -21,7 +21,7 @@ std::vector<token_ptr> lexer::tokenize() {
 	reset_state();
 
 	while (!at_end()) {
-		skip_whitespace();
+		consume_whitespace();
 
 		if (at_end()) {
 			break;
@@ -29,19 +29,17 @@ std::vector<token_ptr> lexer::tokenize() {
 
 		token_ptr current_token;
 
-		if (current_character() == special_characters::STDOUT_REDIRECT) {
-			current_token = consume_stdout_redirect();
-		}
-		else if (current_character() == '1' && peek() == special_characters::STDOUT_REDIRECT) {
-			current_pos++;
-			current_token = consume_stdout_redirect();
+		if (current_character() == special_characters::GREATER_THAN) {
+			current_token = consume_redirect();
 		}
 		else {
-			current_token = consume_word();
+			current_token = consume_word_or_int();
 		}
 
 		tokens.push_back(std::move(current_token));
 	}
+
+	//print_tokens(tokens);
 
 	return tokens;
 }
@@ -50,7 +48,7 @@ bool lexer::at_end() const {
 	return current_pos >= input.length();
 }
 
-void lexer::skip_whitespace() {
+void lexer::consume_whitespace() {
 	while (!at_end() && std::isspace(static_cast<unsigned int>(current_character()))) {
 		current_pos++;
 	}
@@ -64,7 +62,24 @@ void lexer::reset_state() {
 	current_pos = 0;
 }
 
-token_ptr lexer::consume_word() {
+token_ptr lexer::consume_word_or_int() {
+
+	std::string next_word = consume_word();
+
+	bool is_all_digits = std::all_of(	next_word.begin(),
+										next_word.end(),
+										[](const char c) -> bool {
+											return std::isdigit(c);
+										});
+
+	if (is_all_digits) {
+		return std::make_unique<integer>(std::stoi(next_word));
+	}
+
+	return std::make_unique<word>(next_word);
+}
+
+std::string lexer::consume_word() {
 	std::string current_word;
 
 	while (!at_end() &&
@@ -84,7 +99,7 @@ token_ptr lexer::consume_word() {
 			consume_characters(current_word);
 		}
 	}
-	return std::make_unique<word>(current_word);
+	return current_word;
 }
 
 void lexer::consume_quotes(std::string& token_string) {
@@ -126,7 +141,9 @@ void lexer::consume_double_quotes(std::string& token_string) {
 }
 
 void lexer::consume_characters(std::string& token_string) {
-	while (!at_end() && !std::isspace(static_cast<unsigned char>(current_character())) && !is_one_of(current_character(), special_characters::QUOTES)) {
+	while (	!at_end() && !std::isspace(static_cast<unsigned char>(current_character())) 
+			&& !is_one_of(current_character(), special_characters::QUOTES) 
+			&& !is_one_of(current_character(), special_characters::DELIMITERS)) {
 		
 		if (current_character() == special_characters::BACKSLASH) {
 			consume_escape_sequence(token_string, escape_mode::none);
@@ -139,9 +156,9 @@ void lexer::consume_characters(std::string& token_string) {
 	}
 }
 
-token_ptr lexer::consume_stdout_redirect() {
+token_ptr lexer::consume_redirect() {
 	current_pos++;
-	return std::make_unique<stdout_redirect>();
+	return std::make_unique<redirect_truncate>();
 }
 
 
@@ -165,7 +182,6 @@ void lexer::consume_escape_sequence(std::string& token_string, escape_mode mode)
 	if (is_one_of(next_character.value(), special_characters::DOUBLE_QUOTE_ESCAPE_SEQUENCES)) {
 		escape_one(token_string);
 	}
-	return;
 }
 
 void lexer::escape_one(std::string& token_string) {
@@ -182,5 +198,5 @@ bool lexer::is_one_of(const char c, std::span<const char> characters) const {
 std::optional<const char> lexer::peek() const {
 	if (current_pos + 1 >= input.size())
 		return std::nullopt;
-	return std::optional(input[current_pos + 1]);
+	return input[current_pos + 1];
 }

@@ -8,7 +8,7 @@ namespace special_characters {
 	constexpr char SINGLE_QUOTE = '\'';
 	constexpr char DOUBLE_QUOTE = '\"';
 	constexpr char BACKSLASH = '\\';
-	constexpr char STDOUT_REDIRECT = '>';
+	constexpr char GREATER_THAN = '>';
 
 	constexpr std::array<const char, 2> QUOTES = {	
 		special_characters::SINGLE_QUOTE,
@@ -21,7 +21,7 @@ namespace special_characters {
 	};
 
 	constexpr std::array<const char, 1> DELIMITERS = {
-		special_characters::STDOUT_REDIRECT
+		special_characters::GREATER_THAN
 	};
 }
 

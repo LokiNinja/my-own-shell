@@ -4,8 +4,8 @@
 #include <vector>
 #include <memory>
 
-#include "parser_nodes/parser_node.h"
-#include "lexer/tokens/token.h"
+#include "parser/parser_nodes.h"
+#include "lexer/tokens.h"
 
 class word;
 
@@ -32,8 +32,11 @@ private:
 	bool is_end() const;
 	parser_node_ptr parse_expression();
 	parser_node_ptr parse_command();
-	parser_node_ptr parse_stdout_redirect(parser_node_ptr command);
+	parser_node_ptr parse_redirect(parser_node_ptr command, int descriptor);
+	void parse_argument(command_node& command);
 	const token& get_current_token() const;
+	std::optional<std::reference_wrapper<const token>> peek() const;
+	void advance();
 
 	template<typename T>
 		requires std::derived_from<T, token>

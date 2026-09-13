@@ -4,6 +4,7 @@
 #include <string>
 #include <span>
 #include <optional>
+#include <vector>
 
 #include "tokens/token.h"
 
@@ -34,14 +35,15 @@ private:
 	size_t current_pos = 0;
 
 	bool at_end() const;
-	void skip_whitespace();
+	void consume_whitespace();
 	const char current_character() const;
 	void reset_state();
-	token_ptr consume_word();
+	std::string consume_word();
+	token_ptr consume_word_or_int();
 	void consume_quotes(std::string& token_string);
 	void consume_double_quotes(std::string& token_string);
 	void consume_characters(std::string& token_string);
-	token_ptr consume_stdout_redirect();
+	token_ptr consume_redirect();
 	void consume_escape_sequence(std::string& token_string, escape_mode mode);
 	void escape_one(std::string& token_string);
 	bool is_one_of(const char c, std::span<const char> characters) const;

@@ -1,9 +1,8 @@
 
-#include <exception>
+#include <stdexcept>
+#include <optional>
 
 #include "parser/parser.h"
-#include "parser/parser_nodes.h"
-#include "lexer/tokens.h"
 
 parser_node_ptr parser::parse() {
 	
@@ -26,8 +25,35 @@ parser_node_ptr parser::parse_expression() {
 
 	auto root = parse_command();
 
-	if (!is_end() && get_current_token().get_type() == stdout_redirect::TYPE) {
-		root = parse_stdout_redirect(std::move(root));
+	command_node& command = static_cast<command_node&>(*root);
+
+	if (is_end()) {
+		return root;
+	}
+
+	while (!is_end()) {
+
+		if (get_current_token().get_type() == integer::TYPE) {
+
+			const integer& integer_token = get_current_token_as<integer>();
+
+			if (auto next_token = peek(); next_token && next_token.value().get().get_type() == redirect_truncate::TYPE) {
+				advance();
+				root = parse_redirect(std::move(root), integer_token.get_value());
+			}
+			else {
+				parse_argument(command);
+			}
+		}
+		else if (get_current_token().get_type() == redirect_truncate::TYPE) {
+			root = parse_redirect(std::move(root), redirect_node::standard_streams::standard_out);
+		}
+		else if (get_current_token().get_type() == word::TYPE) {
+			parse_argument(command);
+		}
+		else {
+			break;
+		}
 	}
 
 	return root;
@@ -39,20 +65,32 @@ parser_node_ptr parser::parse_command() {
 
 	auto root = std::make_unique<command_node>(command_name.get_value());
 	
-	token_position++;
-
-	while (!is_end() && get_current_token().get_type() == word::TYPE) {
-		auto& token = get_current_token_as<word>();
-		root->add_argument(token.get_value());
-		token_position++;
-	}
+	advance();	
 	
 	return root;
 }
 
-parser_node_ptr parser::parse_stdout_redirect(parser_node_ptr command) {
+void parser::parse_argument(command_node& command) {
 
-	token_position++;
+	if (get_current_token().get_type() == word::TYPE) {
+
+		auto& token = get_current_token_as<word>();
+
+		command.add_argument(token.get_value());
+	}
+	else if (get_current_token().get_type() == integer::TYPE) {
+
+		auto& token = get_current_token_as<integer>();
+
+		command.add_argument(std::to_string(token.get_value()));
+	}
+
+	advance();
+}
+
+parser_node_ptr parser::parse_redirect(parser_node_ptr command, int descriptor) {
+
+	advance();
 
 	if (is_end()) {
 		throw std::runtime_error("unexpected end of stream");
@@ -60,9 +98,9 @@ parser_node_ptr parser::parse_stdout_redirect(parser_node_ptr command) {
 
 	auto& filename = get_current_token_as<word>();
 
-	token_position++;
+	advance();
 
-	return std::make_unique<stdout_redirect_node>(std::move(command), filename.get_value());
+	return std::make_unique<redirect_node>(std::move(command), filename.get_value(), descriptor, redirect_node::file_mode::truncate);
 }
 
 void parser::reset_parsing() {
@@ -76,6 +114,16 @@ bool parser::is_end() const {
 
 const token& parser::get_current_token() const {
 	return *tokens[token_position];
+}
+
+std::optional<std::reference_wrapper<const token>> parser::peek() const {
+	if (token_position + 1 >= tokens.size())
+		return std::nullopt;
+	return std::cref(*tokens[token_position + 1]);
+}
+
+void parser::advance() {
+	token_position++;
 }
 
 template<typename T>

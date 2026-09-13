@@ -8,7 +8,8 @@ class token {
 public:
 	enum token_type {
 		word,
-		stdout_redirect
+		integer,
+		redirect_truncate
 	};
 	
 	virtual ~token() = default;
