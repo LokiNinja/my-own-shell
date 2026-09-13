@@ -37,6 +37,7 @@ private:
 	const token& get_current_token() const;
 	std::optional<std::reference_wrapper<const token>> peek() const;
 	void advance();
+	bool is_redirect_type(const token& next_token) const;
 
 	template<typename T>
 		requires std::derived_from<T, token>

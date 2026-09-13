@@ -21,7 +21,6 @@ std::vector<token_ptr> lexer::tokenize() {
 	reset_state();
 
 	while (!at_end()) {
-		consume_whitespace();
 
 		if (at_end()) {
 			break;
@@ -29,7 +28,10 @@ std::vector<token_ptr> lexer::tokenize() {
 
 		token_ptr current_token;
 
-		if (current_character() == special_characters::GREATER_THAN) {
+		if (std::isspace(static_cast<unsigned char>(current_character()))) {
+			current_token = consume_whitespace();
+		}
+		else if (current_character() == special_characters::GREATER_THAN) {
 			current_token = consume_redirect();
 		}
 		else {
@@ -48,10 +50,14 @@ bool lexer::at_end() const {
 	return current_pos >= input.length();
 }
 
-void lexer::consume_whitespace() {
+token_ptr lexer::consume_whitespace() {
+	int count = 0;
 	while (!at_end() && std::isspace(static_cast<unsigned int>(current_character()))) {
+		count++;
 		current_pos++;
 	}
+
+	return std::make_unique<whitespace>(count);
 }
 
 const char lexer::current_character() const {
@@ -158,6 +164,10 @@ void lexer::consume_characters(std::string& token_string) {
 
 token_ptr lexer::consume_redirect() {
 	current_pos++;
+	if (current_character() == special_characters::GREATER_THAN) {
+		current_pos++;
+		return std::make_unique<redirect_append>();
+	}
 	return std::make_unique<redirect_truncate>();
 }
 

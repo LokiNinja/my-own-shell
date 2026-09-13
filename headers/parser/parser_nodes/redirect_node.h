@@ -37,8 +37,6 @@ private:
 	const std::string filename;
 	int descriptor;
 	file_mode mode;
-
-	static constexpr int STDOUT_DESCRIPTOR = 1;
 };
 
 #endif

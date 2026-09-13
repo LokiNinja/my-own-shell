@@ -5,6 +5,7 @@
 #include <vector>
 #include <sstream>
 #include <string_view>
+#include <algorithm>
 
 namespace string_utilities {
 
@@ -36,12 +37,28 @@ namespace string_utilities {
         return result;
     }
 
+    inline void trim(std::string& str) {
+        auto is_not_space = [](unsigned char c) {
+            return !std::isspace(c);
+        };
+
+        str.erase(
+            str.begin(),
+            std::find_if(str.begin(), str.end(), is_not_space)
+        );
+
+        str.erase(
+            std::find_if(str.rbegin(), str.rend(), is_not_space).base(),
+            str.end()
+        );
+    }
+
     template<std::size_t N>
     struct fixed_string {
         char value[N];
 
-        consteval fixed_string(const char (& str)[N]) {
-            
+        consteval fixed_string(const char(&str)[N]) {
+
             for (std::size_t i = 0; i < N; i++) {
                 value[i] = str[i];
             }

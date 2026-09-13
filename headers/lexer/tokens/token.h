@@ -9,7 +9,9 @@ public:
 	enum token_type {
 		word,
 		integer,
-		redirect_truncate
+		redirect_truncate,
+		redirect_append,
+		whitespace
 	};
 	
 	virtual ~token() = default;

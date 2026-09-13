@@ -7,9 +7,18 @@
 void redirect_node::execute() {
 
 	constexpr static int MODE = S_IRUSR | S_IWUSR | S_IRGRP | S_IWGRP | S_IROTH | S_IWOTH;
-	constexpr static int FLAGS = O_CREAT | O_TRUNC | O_WRONLY;
+	int flags = O_CREAT | O_WRONLY;
 
-	int output_descriptor = open(filename.c_str(), FLAGS, MODE);
+	switch (mode) {
+		case file_mode::truncate:
+			flags |= O_TRUNC;
+			break;
+		default:
+			flags |= O_APPEND;
+	}
+	
+
+	int output_descriptor = open(filename.c_str(), flags, MODE);
 
 	if (output_descriptor == -1) {
 		throw std::system_error(errno, std::generic_category(), "open");

@@ -37,7 +37,8 @@ parser_node_ptr parser::parse_expression() {
 
 			const integer& integer_token = get_current_token_as<integer>();
 
-			if (auto next_token = peek(); next_token && next_token.value().get().get_type() == redirect_truncate::TYPE) {
+			if (auto next_token = peek(); next_token && is_redirect_type(next_token.value().get())) {
+				
 				advance();
 				root = parse_redirect(std::move(root), integer_token.get_value());
 			}
@@ -45,14 +46,11 @@ parser_node_ptr parser::parse_expression() {
 				parse_argument(command);
 			}
 		}
-		else if (get_current_token().get_type() == redirect_truncate::TYPE) {
+		else if (is_redirect_type(get_current_token())) {
 			root = parse_redirect(std::move(root), redirect_node::standard_streams::standard_out);
 		}
 		else if (get_current_token().get_type() == word::TYPE) {
 			parse_argument(command);
-		}
-		else {
-			break;
 		}
 	}
 
@@ -88,7 +86,14 @@ void parser::parse_argument(command_node& command) {
 	advance();
 }
 
+
 parser_node_ptr parser::parse_redirect(parser_node_ptr command, int descriptor) {
+
+	auto mode = redirect_node::file_mode::truncate;
+
+	if (get_current_token().get_type() == redirect_append::TYPE) {
+		mode = redirect_node::file_mode::append;
+	}
 
 	advance();
 
@@ -100,7 +105,7 @@ parser_node_ptr parser::parse_redirect(parser_node_ptr command, int descriptor) 
 
 	advance();
 
-	return std::make_unique<redirect_node>(std::move(command), filename.get_value(), descriptor, redirect_node::file_mode::truncate);
+	return std::make_unique<redirect_node>(std::move(command), filename.get_value(), descriptor, mode);
 }
 
 void parser::reset_parsing() {
@@ -124,6 +129,13 @@ std::optional<std::reference_wrapper<const token>> parser::peek() const {
 
 void parser::advance() {
 	token_position++;
+	if (!is_end() && get_current_token().get_type() == whitespace::TYPE) {
+		token_position++;
+	}
+}
+
+bool parser::is_redirect_type(const token& next_token) const {
+	return next_token.get_type() == redirect_truncate::TYPE || next_token.get_type() == redirect_append::TYPE;
 }
 
 template<typename T>
