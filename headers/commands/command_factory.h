@@ -30,6 +30,10 @@ public:
 	std::optional<command_ptr> get(const std::string& command_name) const;
 
 	void register_command(const std::string_view command_name, command_creator creator);
+
+	std::vector<std::string_view> get_command_names() const;
+
+	static constexpr std::string_view EXIT = "exit";
 };
 
 #endif

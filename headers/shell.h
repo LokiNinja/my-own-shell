@@ -1,6 +1,9 @@
 #ifndef SHELL_H_
 #define SHELL_H_
 
+#include <optional>
+#include <string>
+
 class shell {
 public:
     shell() = default;
@@ -13,6 +16,10 @@ public:
     shell& operator=(shell&&) = delete;
 
     void run();
+
+private:
+    std::optional<std::string> get_input(std::string&& prompt) const;
+    void initialize_readline() const;
 
 };
 
