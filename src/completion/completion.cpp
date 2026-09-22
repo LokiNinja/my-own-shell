@@ -24,9 +24,10 @@ namespace {
 
 namespace completion {
 
-	//TODO: differentiate between position 0 and args, it should only return VALID completions
 	char** find_completions(const char* text, int start, int end) {
+		
 		rl_attempted_completion_over = 1;
+
 		return rl_completion_matches(text, next_entry);
 	}
 };
