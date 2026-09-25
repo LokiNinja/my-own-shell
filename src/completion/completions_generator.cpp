@@ -5,7 +5,7 @@
 #include "commands/command_factory.h"
 #include "utilities/file_utilities.h"
 
-void completions_generator::reset(std::string_view text) {
+void completions_generator::reset(const std::string& text) {
 	// Workaround for GCC 14.2 libstdc++ std::generator
 	// move-assignment bug (PR118196).
 	current.reset();
@@ -17,7 +17,7 @@ void completions_generator::reset(std::string_view text) {
 	current.emplace(generator->begin());
 }
 
-std::optional<std::string_view> completions_generator::next() {
+std::optional<std::string> completions_generator::next() {
 	if (*current == generator->end()) {
 		return std::nullopt;
 	}
@@ -34,7 +34,7 @@ generator_type completions_generator::generate() const {
 
 	for (const auto name : factory.get_command_names()) {
 		if (name.starts_with(prefix))
-			co_yield name;
+			co_yield std::string(name);
 	}
 
 	const char* raw_path = std::getenv("PATH");

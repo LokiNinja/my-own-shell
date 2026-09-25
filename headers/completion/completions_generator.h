@@ -2,11 +2,11 @@
 #define COMPLETIONS_GENERATOR_H_
 
 #include <generator>
-#include <string_view>
+#include <string>
 #include <optional>
 #include <utility>
 
-using generator_type = std::generator<std::string_view>;
+using generator_type = std::generator<std::string>;
 
 using iterator_type = decltype(std::declval<generator_type&>().begin());
 
@@ -23,11 +23,11 @@ public:
 	completions_generator(completions_generator&&) = delete;
 	completions_generator& operator=(completions_generator&&) = delete;
 
-	std::optional<std::string_view> next();
-	void reset(const std::string_view prefix);
+	std::optional<std::string> next();
+	void reset(const std::string& prefix);
 
 private:
-	std::string_view prefix;
+	std::string prefix;
 
 	// Workaround for GCC 14.2 libstdc++ std::generator
 	// move-assignment bug (PR118196).
