@@ -14,7 +14,7 @@ namespace external_command_runner {
 
 	void try_run(std::vector<std::string> &arguments) {
 
-		auto path = file_utilities::find_in_path(arguments[0], file_utilities::IS_EXECUTABLE);
+		auto path = file_utilities::find_first_in_path(file_utilities::named_executable(arguments[0]));
 
 		if (!path.has_value())
 			throw command_not_found(arguments[0]);
@@ -40,7 +40,6 @@ namespace external_command_runner {
 		}
 
 		waitpid(pid, nullptr, 0);
-
 	}
 }
 

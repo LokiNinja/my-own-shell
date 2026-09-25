@@ -6,6 +6,7 @@
 #include <filesystem>
 #include <optional>
 #include <string_view>
+#include <vector>
 
 #include "string_utilities.h"
 
@@ -15,7 +16,7 @@ namespace file_utilities {
 
 	using predicate = std::function<bool(const fs::directory_entry&)>;
 
-	inline static const predicate IS_EXECUTABLE = [](const fs::directory_entry& entry) -> bool {
+	inline const predicate IS_EXECUTABLE = [](const fs::directory_entry& entry) -> bool {
 
 		auto permissions = entry.status().permissions();
 		return ((permissions & fs::perms::owner_exec) != fs::perms::none ||
@@ -23,17 +24,38 @@ namespace file_utilities {
 			(permissions & fs::perms::others_exec) != fs::perms::none);
 	};
 
-	inline static const predicate ALL = [](const fs::directory_entry&) -> bool { return true;  };
+	inline const predicate ALL = [](const fs::directory_entry&) -> bool { return true;  };
 
-	inline std::optional<std::string> find(std::string_view file_name, std::string_view directory, predicate pred = ALL) {
+	inline predicate named(std::string_view name) {
+		return [name = std::string(name)](const fs::directory_entry & entry) {
+			return entry.path().filename() == name;
+		};
+	}
+
+	inline predicate starts_with(std::string_view name) {
+		return [name = std::string(name)](const fs::directory_entry& entry) {
+			return entry.path().filename().string().starts_with(name);
+		};
+	}
+
+	inline predicate named_executable(std::string_view name) {
+		return [name = std::string(name)](const fs::directory_entry& entry) {
+			return IS_EXECUTABLE(entry) && named(name)(entry);
+		};
+	}
+
+	inline predicate executable_starts_with(std::string_view name) {
+		return [name = std::string(name)](const fs::directory_entry& entry) {
+			return file_utilities::IS_EXECUTABLE(entry) && starts_with(name)(entry);
+		};
+	}
+
+	inline std::optional<std::string> find_first(std::string_view directory, predicate pred = ALL) {
 		
 		if (!fs::exists(directory) || !fs::is_directory(directory))
 			return std::nullopt;
 
 		for (const auto& it : fs::directory_iterator(directory)) {
-
-			if (it.path().filename() != file_name)
-				continue;
 
 			if (!pred(it))
 				continue;
@@ -44,7 +66,23 @@ namespace file_utilities {
 		return std::nullopt;
 	}
 
-	inline std::optional<std::string> find_in_path(std::string_view file_name, predicate pred = ALL) {
+	inline std::vector<std::string> find_all(std::string_view directory, predicate pred = ALL) {
+		
+		std::vector<std::string> results;
+		
+		if (!fs::exists(directory) || !fs::is_directory(directory))
+			return results;
+
+		for (const auto& it : fs::directory_iterator(directory)) {
+
+			if (pred(it))
+				results.push_back(it.path().string());
+		}
+
+		return results;
+	}
+
+	inline std::optional<std::string> find_first_in_path(predicate pred = ALL) {
 
 		const char* raw_path = std::getenv("PATH");
 
@@ -57,7 +95,7 @@ namespace file_utilities {
 
 		for (std::string_view directory : directories) {
 
-			auto path = find(file_name, directory, pred);
+			auto path = find_first(directory, pred);
 			
 			if (path.has_value())
 				return path;

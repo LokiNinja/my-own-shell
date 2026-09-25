@@ -26,7 +26,7 @@ void type_command::run(const std::vector<std::string>& arguments) {
 	if (is_builtin)
 		return;
 
-	auto file_path = file_utilities::find_in_path(arguments[1], file_utilities::IS_EXECUTABLE);
+	auto file_path = file_utilities::find_first_in_path(file_utilities::named_executable(arguments[1]));
 
 	if (file_path) {
 		std::cout << arguments[1] << " is " << file_path.value() << std::endl;
