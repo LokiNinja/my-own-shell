@@ -15,7 +15,7 @@
 
 void shell::run() {
 
-	initialize_readline();
+	completion::initialize_completion();
 	
 	while (true) {
 
@@ -58,11 +58,4 @@ std::optional<std::string> shell::get_input(std::string&& prompt) const {
 	free(line);
 
 	return input;
-}
-
-void shell::initialize_readline() const {
-
-	rl_completer_quote_characters = completion::COMPLETION_QUOTE_CHARS;
-
-	rl_attempted_completion_function = completion::find_completions;
 }

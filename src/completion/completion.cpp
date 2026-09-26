@@ -1,4 +1,3 @@
-
 #include "readline/readline.h"
 
 #include "completion/completion.h"
@@ -20,14 +19,35 @@ namespace {
 
 		return strdup(next->data());
 	}
+
+	bool is_command_position(int start) {
+
+		for (int current_pos = 0; current_pos < start; current_pos++) {
+			if (!std::isspace(static_cast<unsigned char>(rl_line_buffer[current_pos]))) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	char** find_completions(const char* text, int start, int end) {
+
+		if (is_command_position(start)) {
+			rl_attempted_completion_over = 1;
+			return rl_completion_matches(text, next_entry);
+		}
+
+		rl_attempted_completion_over = 0;
+		return nullptr;
+	}
 }
 
 namespace completion {
 
-	char** find_completions(const char* text, int start, int end) {
-		
-		rl_attempted_completion_over = 1;
+	void initialize_completion() {
+		rl_completer_quote_characters = completion::COMPLETION_QUOTE_CHARS;
 
-		return rl_completion_matches(text, next_entry);
+		rl_attempted_completion_function = find_completions;
 	}
 };

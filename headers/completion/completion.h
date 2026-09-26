@@ -19,14 +19,19 @@ namespace {
     constexpr auto COMPLETION_QUOTE_CHARS_STORAGE =
         array_to_c_string(special_characters::QUOTES);
 
+    bool is_command_position(int start);
+
     char* next_entry(const char* text, int state);
+
+    char** find_completions(const char*, int, int);
 };
 
 namespace completion {
 
 	constexpr const char* COMPLETION_QUOTE_CHARS = COMPLETION_QUOTE_CHARS_STORAGE.data();
 
-	char** find_completions(const char*, int, int);
+    void initialize_completion();
+
 }
 
 #endif
