@@ -90,7 +90,7 @@ std::string lexer::consume_word() {
 
 	while (!at_end() &&
 		!std::isspace(static_cast<unsigned char>(current_character())) &&
-		!is_one_of(current_character(), special_characters::DELIMITERS)) {
+		!std::ranges::contains(special_characters::DELIMITERS, current_character())) {
 
 		if (current_character() == special_characters::SINGLE_QUOTE) {
 			consume_quotes(current_word);
@@ -148,8 +148,8 @@ void lexer::consume_double_quotes(std::string& token_string) {
 
 void lexer::consume_characters(std::string& token_string) {
 	while (	!at_end() && !std::isspace(static_cast<unsigned char>(current_character())) 
-			&& !is_one_of(current_character(), special_characters::QUOTES) 
-			&& !is_one_of(current_character(), special_characters::DELIMITERS)) {
+			&& !std::ranges::contains(special_characters::QUOTES, current_character())
+			&& !std::ranges::contains(special_characters::DELIMITERS, current_character())) {
 		
 		if (current_character() == special_characters::BACKSLASH) {
 			consume_escape_sequence(token_string, escape_mode::none);
@@ -189,7 +189,7 @@ void lexer::consume_escape_sequence(std::string& token_string, escape_mode mode)
 		return;
 	}
 	
-	if (is_one_of(next_character.value(), special_characters::DOUBLE_QUOTE_ESCAPE_SEQUENCES)) {
+	if (std::ranges::contains(special_characters::DOUBLE_QUOTE_ESCAPE_SEQUENCES, next_character.value())) {
 		escape_one(token_string);
 	}
 }
@@ -198,11 +198,6 @@ void lexer::escape_one(std::string& token_string) {
 	current_pos++;
 	token_string += current_character();
 	current_pos++;
-}
-
-
-bool lexer::is_one_of(const char c, std::span<const char> characters) const {
-	return std::find(characters.begin(), characters.end(), c) != characters.end();
 }
 
 std::optional<const char> lexer::peek() const {

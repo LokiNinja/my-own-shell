@@ -1,6 +1,9 @@
 #ifndef COMPLETE_COMMAND_H_
 #define COMPLETE_COMMAND_H_
 
+#include <array>
+#include <string_view>
+
 #include "../typed_command.h"
 
 class complete_command : public typed_command<"complete"> {
@@ -17,8 +20,14 @@ public:
 	void run(const std::vector<std::string>& arguments) override;
 
 private:
+	struct flags {
+		static constexpr std::string_view PRINT = "-p";
+		static constexpr std::string_view COMPLETE = "-C";
+		static constexpr std::array<std::string_view, 2> ALL = { PRINT, COMPLETE };
+	};
 
-	void print(const std::string& completion_name) const;
+	void print(size_t arg_pos, const std::vector<std::string>& arguments) const;
+	void add_completion(size_t arg_pos, const std::vector<std::string>& arguments) const;
 };
 
 #endif

@@ -47,7 +47,6 @@ private:
 	token_ptr consume_redirect();
 	void consume_escape_sequence(std::string& token_string, escape_mode mode);
 	void escape_one(std::string& token_string);
-	bool is_one_of(const char c, std::span<const char> characters) const;
 	std::optional<const char> peek() const;
 };
 

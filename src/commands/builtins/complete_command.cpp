@@ -2,9 +2,11 @@
 #include "commands/builtins/complete_command.h"
 #include "commands/command_factory.h"
 #include "commands/command_exceptions.h"
+#include "completion/completion_registry.h"
 
 #include <type_traits>
 #include <iostream>
+#include <algorithm>
 
 namespace {
 	bool registered = []() -> bool {
@@ -13,26 +15,64 @@ namespace {
 	}();
 };
 
+
 void complete_command::run(const std::vector<std::string>& arguments) {
 
-	for (size_t arg_pos = 1; arg_pos < arguments.size(); arg_pos++) {
+	size_t arg_pos = 0;
 
-		std::string current_arg = arguments[arg_pos];
+	while (arg_pos < arguments.size() && !std::ranges::contains(flags::ALL, arguments[arg_pos])) {
+		arg_pos++;
+	}
 
-		if (current_arg == "-p") {
-			arg_pos++;
-			
-			if (arg_pos >= arguments.size())
-				throw invalid_argument_count(NAME, { "-p", "alias" });
+	if (arg_pos >= arguments.size())
+		return;
 
-			print(arguments[arg_pos]);
+	if (arguments[arg_pos] == flags::PRINT) {
+		print(arg_pos, arguments);
+	}
+	else if (arguments[arg_pos] == flags::COMPLETE) {
+		add_completion(arg_pos, arguments);
+	}
 
-			break;
+}
+
+void complete_command::print(size_t arg_pos, const std::vector<std::string>& arguments) const {
+
+	if (arg_pos + 1 >= arguments.size()) {
+		throw invalid_argument_count(NAME, { "-p", "alias..." });
+	}
+
+	arg_pos++;
+
+	while (arg_pos < arguments.size()) {
+
+		auto script = completion_registry::instance().get(arguments[arg_pos]);
+
+		if (script) {
+			std::cout << NAME << " -C \'" << *script << "\' " << arguments[arg_pos] << std::endl;
 		}
+		else {
+			std::cout << NAME << ": " << arguments[arg_pos] << ": no completion specification" << std::endl;
+		}
+
+		arg_pos++;
 	}
 }
 
-void complete_command::print(const std::string& completion_name) const {
+void complete_command::add_completion(size_t arg_pos, const std::vector<std::string>& arguments) const {
 
-	std::cout << NAME << ": " << completion_name << ": no completion specification" << std::endl;
+	if (arg_pos + 2 >= arguments.size()) {
+		throw invalid_argument_count(NAME, { "-C", "script", "alias..." });
+	}
+
+	arg_pos++;
+
+	std::string script_path = arguments[arg_pos];
+
+	arg_pos++;
+
+	while (arg_pos < arguments.size()) {
+		completion_registry::instance().register_completion(arguments[arg_pos], script_path);
+		arg_pos++;
+	}
 }
