@@ -46,7 +46,7 @@ namespace file_utilities {
 
 	inline predicate executable_starts_with(std::string_view name) {
 		return [name = std::string(name)](const fs::directory_entry& entry) {
-			return file_utilities::IS_EXECUTABLE(entry) && starts_with(name)(entry);
+			return IS_EXECUTABLE(entry) && starts_with(name)(entry);
 		};
 	}
 

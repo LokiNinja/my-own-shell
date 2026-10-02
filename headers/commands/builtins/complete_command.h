@@ -15,6 +15,10 @@ public:
 	complete_command& operator=(complete_command&&) = delete;
 
 	void run(const std::vector<std::string>& arguments) override;
+
+private:
+
+	void print(const std::string& completion_name) const;
 };
 
 #endif
