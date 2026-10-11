@@ -24,9 +24,6 @@ void complete_command::run(const std::vector<std::string>& arguments) {
 		arg_pos++;
 	}
 
-	if (arg_pos >= arguments.size())
-		return;
-
 	if (arguments[arg_pos] == flags::PRINT) {
 		print(arg_pos, arguments);
 	}

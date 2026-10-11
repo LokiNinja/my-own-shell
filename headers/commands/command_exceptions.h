@@ -10,6 +10,16 @@ public:
     using std::runtime_error::runtime_error;
 };
 
+class command_failed_error : public command_error {
+public:
+    explicit command_failed_error(std::string_view command_name) : command_error(build_message(command_name)) {}
+
+private:
+    static std::string build_message(std::string_view command_name) {
+        return std::string(command_name) + ": failed";
+    }
+};
+
 class command_not_found : public command_error {
 public:
     explicit command_not_found(std::string_view command_name) : command_error(build_message(command_name)) {}

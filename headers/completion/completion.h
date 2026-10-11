@@ -1,7 +1,15 @@
 #ifndef COMPLETION_H_
 #define COMPLETION_H_
 
+#include <optional>
+#include <string_view>
+#include <memory>
+#include <string>
+
 #include "lexer/special_characters.h"
+#include "utilities/shell_generator.h"
+
+using completion_ptr = std::unique_ptr<shell_generator<std::string, std::string_view>>;
 
 namespace {
     template <std::size_t N>
@@ -19,7 +27,7 @@ namespace {
     constexpr auto COMPLETION_QUOTE_CHARS_STORAGE =
         array_to_c_string(special_characters::QUOTES);
 
-    bool is_command_position(int start);
+    std::optional<std::string_view> find_command(int start);
 
     char* next_entry(const char* text, int state);
 

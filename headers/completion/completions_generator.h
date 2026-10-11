@@ -1,40 +1,26 @@
 #ifndef COMPLETIONS_GENERATOR_H_
 #define COMPLETIONS_GENERATOR_H_
 
-#include <generator>
+#include <string_view>
 #include <string>
-#include <optional>
-#include <utility>
 
-using generator_type = std::generator<std::string>;
+#include "utilities/shell_generator.h"
 
-using iterator_type = decltype(std::declval<generator_type&>().begin());
-
-class completions_generator {
+class completions_generator : public shell_generator<std::string, std::string_view> {
 public:
-	completions_generator() = delete;
+	completions_generator() = default;
 	~completions_generator() = default;
 
-	explicit completions_generator(const std::string_view prefix) : prefix(prefix), generator(generate()), current(generator->begin()) {}
+	explicit completions_generator(const std::string_view prefix) : shell_generator(prefix) {}
 
 	completions_generator(const completions_generator&) = delete;
 	completions_generator& operator=(const completions_generator&) = delete;
 
 	completions_generator(completions_generator&&) = delete;
 	completions_generator& operator=(completions_generator&&) = delete;
-
-	std::optional<std::string> next();
-	void reset(const std::string& prefix);
-
 private:
-	std::string prefix;
 
-	// Workaround for GCC 14.2 libstdc++ std::generator
-	// move-assignment bug (PR118196).
-	std::optional<generator_type> generator;
-	std::optional<iterator_type> current;
-
-	generator_type generate() const;
+	generator_type generate() const override;
 };
 
 #endif

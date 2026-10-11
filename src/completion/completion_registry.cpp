@@ -1,9 +1,9 @@
 
 #include "completion/completion_registry.h"
 
-std::optional<std::string> completion_registry::get(const std::string& completion_alias) const {
+std::optional<std::string_view> completion_registry::get(std::string_view completion_alias) const {
 	
-	auto it = completions.find(completion_alias);
+	auto it = completions.find(std::string(completion_alias));
 
 	if (it == completions.end())
 		return std::nullopt;

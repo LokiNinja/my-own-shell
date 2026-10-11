@@ -27,7 +27,7 @@ public:
 	command_factory(command_factory&&) = delete;
 	command_factory& operator=(command_factory&&) = delete;
 
-	std::optional<command_ptr> get(const std::string& command_name) const;
+	std::optional<command_ptr> get(std::string_view command_name) const;
 
 	void register_command(const std::string_view command_name, command_creator creator);
 

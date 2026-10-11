@@ -4,6 +4,7 @@
 #include <unordered_map>
 #include <string>
 #include <optional>
+#include <string_view>
 
 #include "utilities/singleton.h"
 
@@ -19,7 +20,7 @@ public:
 	completion_registry(completion_registry&&) = delete;
 	completion_registry& operator=(completion_registry&&) = delete;
 
-	std::optional<std::string> get(const std::string& completion_alias) const;
+	std::optional<std::string_view> get(std::string_view completion_alias) const;
 
 	void register_completion(const std::string& completion_alias, const std::string& script);
 

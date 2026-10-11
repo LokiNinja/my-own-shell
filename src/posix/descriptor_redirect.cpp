@@ -4,20 +4,20 @@
 
 #include "posix/descriptor_redirect.h"
 
-descriptor_redirect::descriptor_redirect(int target_descriptor, const file_descriptor& replacement_descriptor)
-    : target_descriptor(target_descriptor), saved_descriptor(dup(target_descriptor)) {
+descriptor_redirect::descriptor_redirect(int source, const file_descriptor& target)
+    : source(source), original_source(::dup(source)) {
 
-    if (saved_descriptor.get() == -1) {
+    if (original_source.get() == -1) {
         throw std::system_error(errno, std::generic_category(), "dup");
     }
 
-    if (dup2(replacement_descriptor.get(), target_descriptor) == -1) {
+    if (::dup2(target.get(), source) == -1) {
         throw std::system_error(errno, std::generic_category(), "dup2");
     }
 }
 
 descriptor_redirect::~descriptor_redirect() noexcept {
-    if (dup2(saved_descriptor.get(), target_descriptor) == -1) {
-        std::cerr << "failed to restore descriptor " << saved_descriptor.get() << std::endl;
+    if (::dup2(original_source.get(), source) == -1) {
+        std::cerr << "failed to restore descriptor " << original_source.get() << std::endl;
     }
 }

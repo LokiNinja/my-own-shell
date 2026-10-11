@@ -37,6 +37,16 @@ namespace string_utilities {
         return result;
     }
 
+    inline std::string_view trim(std::string_view str) {
+        while (!str.empty() && std::isspace(static_cast<unsigned char>(str.front())))
+            str.remove_prefix(1);
+
+        while (!str.empty() && std::isspace(static_cast<unsigned char>(str.back())))
+            str.remove_suffix(1);
+
+        return str;
+    }
+
     inline void trim(std::string& str) {
         auto is_not_space = [](unsigned char c) {
             return !std::isspace(c);

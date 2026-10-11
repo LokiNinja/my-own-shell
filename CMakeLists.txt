@@ -10,7 +10,7 @@ file(GLOB_RECURSE SOURCE_FILES
     src/*.cpp
 )
 
-add_executable(shell ${SOURCE_FILES})
+add_executable(shell ${SOURCE_FILES} "src/completion/customs_generator.cpp")
 
 target_include_directories(shell PRIVATE
     headers

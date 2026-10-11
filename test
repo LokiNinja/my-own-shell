@@ -1,0 +1,11 @@
+#!/bin/bash
+
+# Log arguments for debugging
+echo "$@" >> /tmp/completion_debug.log
+
+# Return completion candidates
+echo "apple"
+echo "apricot"
+echo "banana"
+echo "blueberry"
+echo "cherry"

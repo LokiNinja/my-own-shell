@@ -1,18 +1,20 @@
+
 #include "readline/readline.h"
 
 #include "completion/completion.h"
+#include "completion/completion_registry.h"
 #include "completion/completions_generator.h"
+#include "completion/customs_generator.h"
 #include "commands/command_factory.h"
+#include "utilities/string_utilities.h"
 
 namespace {
+
+	completion_ptr current_generator = std::make_unique<completions_generator>("");
+
 	char* next_entry(const char* text, int state) {
-		static completions_generator current_completions(text);
 
-		if (state == 0) {
-			current_completions.reset(text);
-		}
-
-		auto next = current_completions.next();
+		auto next = current_generator->next();
 
 		if (!next)
 			return nullptr;
@@ -20,25 +22,40 @@ namespace {
 		return strdup(next->data());
 	}
 
-	bool is_command_position(int start) {
+	std::optional<std::string_view> find_command(int start) {
 
-		for (int current_pos = 0; current_pos < start; current_pos++) {
-			if (!std::isspace(static_cast<unsigned char>(rl_line_buffer[current_pos]))) {
-				return false;
-			}
-		}
+		auto input = string_utilities::trim(
+			std::string_view(rl_line_buffer, start)
+		);
 
-		return true;
+		if (input.empty())
+			return std::nullopt;
+
+		auto end = std::find_if(input.begin(), input.end(), [](unsigned char c) {
+			return std::isspace(c);
+		});
+
+		return input.substr(0, std::distance(input.begin(), end));
 	}
 
 	char** find_completions(const char* text, int start, int end) {
 
-		if (is_command_position(start)) {
-			rl_attempted_completion_over = 1;
+		rl_attempted_completion_over = 0;
+
+		auto command = find_command(start);
+
+		if (!command) {
+			current_generator = std::make_unique<completions_generator>(text);
 			return rl_completion_matches(text, next_entry);
 		}
 
-		rl_attempted_completion_over = 0;
+		auto completion_script = completion_registry::instance().get(*command);
+
+		if (completion_script) {
+			current_generator = std::make_unique<customs_generator>(*completion_script, text);;
+			return rl_completion_matches(text, next_entry);
+		}
+
 		return nullptr;
 	}
 }

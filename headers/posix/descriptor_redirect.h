@@ -7,7 +7,7 @@ class descriptor_redirect {
 public:
     descriptor_redirect() = delete;
 
-    descriptor_redirect(int target_descriptor, const file_descriptor& replacement_descriptor);
+    descriptor_redirect(int source, const file_descriptor& target);
 
     ~descriptor_redirect() noexcept;
 
@@ -19,8 +19,8 @@ public:
     descriptor_redirect& operator=(const descriptor_redirect&) = delete;
 
 private:
-    int target_descriptor;
-    file_descriptor saved_descriptor;
+    int source;
+    file_descriptor original_source;
 };
 
 #endif
