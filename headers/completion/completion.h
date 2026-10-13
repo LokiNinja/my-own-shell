@@ -9,7 +9,7 @@
 #include "lexer/special_characters.h"
 #include "utilities/shell_generator.h"
 
-using completion_ptr = std::unique_ptr<shell_generator<std::string, std::string_view>>;
+using completion_ptr = std::unique_ptr<shell_generator<std::string, std::string>>;
 
 namespace {
     template <std::size_t N>
@@ -26,6 +26,8 @@ namespace {
 
     constexpr auto COMPLETION_QUOTE_CHARS_STORAGE =
         array_to_c_string(special_characters::QUOTES);
+
+    std::optional<std::string_view> previous_word(int start);
 
     std::optional<std::string_view> find_command(int start);
 

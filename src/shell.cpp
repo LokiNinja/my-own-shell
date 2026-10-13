@@ -21,10 +21,10 @@ void shell::run() {
 
 		auto input_opt = get_input("$ ");
 
-		if (!input_opt.has_value())
+		if (!input_opt)
 			break;
 
-		std::string input = input_opt.value();
+		std::string input = *input_opt;
 
 		if (input.empty())
 			continue;

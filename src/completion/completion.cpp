@@ -22,6 +22,21 @@ namespace {
 		return strdup(next->data());
 	}
 
+	std::optional<std::string_view> previous_word(int start) {
+		auto input = string_utilities::trim(
+			std::string_view(rl_line_buffer, start)
+		);
+
+		if (input.empty())
+			return std::nullopt;
+
+		auto end = std::find_if(input.rbegin(), input.rend(), [](unsigned char c) {
+			return std::isspace(c);
+		});
+
+		return std::string_view(end.base(), input.end());
+	}
+
 	std::optional<std::string_view> find_command(int start) {
 
 		auto input = string_utilities::trim(
@@ -52,7 +67,8 @@ namespace {
 		auto completion_script = completion_registry::instance().get(*command);
 
 		if (completion_script) {
-			current_generator = std::make_unique<customs_generator>(*completion_script, text);;
+			auto prev_word = previous_word(start);
+			current_generator = std::make_unique<customs_generator>(*command, *prev_word, text);;
 			return rl_completion_matches(text, next_entry);
 		}
 

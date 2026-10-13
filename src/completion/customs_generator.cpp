@@ -5,8 +5,11 @@
 #include "utilities/string_utilities.h"
 
 auto customs_generator::generate() const -> generator_type {
+
+	auto script = completion_registry::instance().get(command_name);
 	
-	std::vector<std::string> arguments = { std::string(script) };
+	std::vector<std::string> arguments = { std::string(*script), std::string(command_name),
+		std::string(seed), previous_word };
 
 	process_output output = external_command_runner::try_run_output(arguments);
 

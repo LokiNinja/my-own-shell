@@ -6,12 +6,12 @@
 
 #include "utilities/shell_generator.h"
 
-class completions_generator : public shell_generator<std::string, std::string_view> {
+class completions_generator : public shell_generator<std::string, std::string> {
 public:
 	completions_generator() = default;
 	~completions_generator() = default;
 
-	explicit completions_generator(const std::string_view prefix) : shell_generator(prefix) {}
+	explicit completions_generator(const std::string& prefix) : shell_generator(prefix) {}
 
 	completions_generator(const completions_generator&) = delete;
 	completions_generator& operator=(const completions_generator&) = delete;
