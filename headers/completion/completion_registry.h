@@ -23,6 +23,7 @@ public:
 	std::optional<std::string_view> get(std::string_view completion_alias) const;
 
 	void register_completion(const std::string& completion_alias, const std::string& script);
+	void remove_completion(const std::string& completion_alias);
 
 private:
 	std::unordered_map<std::string, std::string> completions;

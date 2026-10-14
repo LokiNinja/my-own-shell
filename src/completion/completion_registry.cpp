@@ -14,3 +14,7 @@ std::optional<std::string_view> completion_registry::get(std::string_view comple
 void completion_registry::register_completion(const std::string& completion_alias, const std::string& script) {
 	completions[completion_alias] = script;
 }
+
+void completion_registry::remove_completion(const std::string& completion_alias) {
+	completions.erase(completion_alias);
+}

@@ -30,13 +30,16 @@ void complete_command::run(const std::vector<std::string>& arguments) {
 	else if (arguments[arg_pos] == flags::COMPLETE) {
 		add_completion(arg_pos, arguments);
 	}
+	else if (arguments[arg_pos] == flags::REMOVE) {
+		remove_completion(arg_pos, arguments);
+	}
 
 }
 
 void complete_command::print(size_t arg_pos, const std::vector<std::string>& arguments) const {
 
 	if (arg_pos + 1 >= arguments.size()) {
-		throw invalid_argument_count(NAME, { "-p", "alias..." });
+		throw invalid_argument_count(NAME, { flags::PRINT, "alias..." });
 	}
 
 	arg_pos++;
@@ -59,7 +62,7 @@ void complete_command::print(size_t arg_pos, const std::vector<std::string>& arg
 void complete_command::add_completion(size_t arg_pos, const std::vector<std::string>& arguments) const {
 
 	if (arg_pos + 2 >= arguments.size()) {
-		throw invalid_argument_count(NAME, { "-C", "script", "alias..." });
+		throw invalid_argument_count(NAME, { flags::COMPLETE, "script", "alias..." });
 	}
 
 	arg_pos++;
@@ -70,6 +73,22 @@ void complete_command::add_completion(size_t arg_pos, const std::vector<std::str
 
 	while (arg_pos < arguments.size()) {
 		completion_registry::instance().register_completion(arguments[arg_pos], script_path);
+		arg_pos++;
+	}
+}
+
+void  complete_command::remove_completion(size_t arg_pos, const std::vector<std::string>& arguments) const {
+
+	if (arg_pos + 1 >= arguments.size()) {
+		throw invalid_argument_count(NAME, { flags::REMOVE, "alias..." });
+	}
+
+	arg_pos++;
+
+	while (arg_pos < arguments.size()) {
+
+		completion_registry::instance().remove_completion(arguments[arg_pos]);
+
 		arg_pos++;
 	}
 }
