@@ -1,3 +1,4 @@
+#include "readline/readline.h"
 
 #include "completion/customs_generator.h"
 #include "completion/completion_registry.h"
@@ -11,7 +12,12 @@ auto customs_generator::generate() const -> generator_type {
 	std::vector<std::string> arguments = { std::string(*script), std::string(command_name),
 		std::string(seed), previous_word };
 
-	process_output output = external_command_runner::try_run_output(arguments);
+	external_command_runner::environment_variables vars = {
+		{ "COMP_LINE", rl_line_buffer},
+		{ "COMP_POINT", std::to_string(rl_point) }
+	};
+
+	process_output output = external_command_runner::try_run_output(arguments, vars);
 
 	std::string flat_completions = output.read();
 
