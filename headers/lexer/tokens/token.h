@@ -11,6 +11,7 @@ public:
 		integer,
 		redirect_truncate,
 		redirect_append,
+		run_background,
 		whitespace
 	};
 	

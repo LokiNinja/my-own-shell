@@ -7,5 +7,6 @@
 #include "tokens/redirect_append.h"
 #include "tokens/integer.h"
 #include "tokens/whitespace.h"
+#include "tokens/run_background.h"
 
 #endif

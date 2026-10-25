@@ -11,7 +11,7 @@
 
 namespace {
 	bool registered = []() -> bool {
-		command_factory::instance().register_command(type_command::NAME, []() -> command_ptr { return std::make_unique<type_command>(); });
+		command_factory::instance().add(type_command::NAME, []() -> command_ptr { return std::make_unique<type_command>(); });
 		return true;
 	}();
 }
@@ -43,7 +43,7 @@ bool type_command::check_builtins(const std::string& arg) const {
 		return true;
 	}
 
-	auto command = command_factory::instance().get(arg);
+	auto command = command_factory::instance().get_command(arg);
 
 	if (!command)
 		return false;

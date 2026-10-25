@@ -2,8 +2,9 @@
 
 #include "completion/customs_generator.h"
 #include "completion/completion_registry.h"
-#include "commands/external_command_runner.h"
+#include "execution/external_command_runner.h"
 #include "utilities/string_utilities.h"
+#include "posix/process_output.h"
 
 auto customs_generator::generate() const -> generator_type {
 

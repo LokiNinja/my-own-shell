@@ -12,7 +12,9 @@ class parser_node {
 public:
 	enum parser_node_type {
 		command,
-		redirect
+		redirect,
+		node_list,
+		run_background
 	};
 
 	virtual ~parser_node() = default;

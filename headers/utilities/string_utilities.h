@@ -6,6 +6,7 @@
 #include <sstream>
 #include <string_view>
 #include <algorithm>
+#include <functional>
 
 namespace string_utilities {
 
@@ -76,6 +77,15 @@ namespace string_utilities {
 
         constexpr operator std::string_view() const {
             return { value, N - 1 };
+        }
+    };
+
+    struct string_view_hasher {
+
+        using is_transparent = void;
+
+        std::size_t operator()(std::string_view to_hash) const {
+            return std::hash<std::string_view>{}(to_hash);
         }
     };
 

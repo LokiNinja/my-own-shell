@@ -3,6 +3,10 @@
 
 #include "typed_parser_node.h"
 
+class command_node;
+
+using command_node_ptr = std::unique_ptr<command_node>;
+
 class command_node : public typed_parser_node<parser_node::parser_node_type::command> {
 public:
 	explicit command_node(const std::string& base_command) { add_argument(base_command); }

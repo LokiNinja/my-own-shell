@@ -8,15 +8,13 @@
 #include <optional>
 
 #include "utilities/singleton.h"
+#include "utilities/registry_base.h"
 #include "command.h"
 
 using command_creator = std::function<command_ptr()>;
 
-class command_factory : public singleton<command_factory> {
+class command_factory : public singleton<command_factory>, public registry_base<std::string_view, command_creator> {
 	friend class singleton<command_factory>;
-private:
-	std::unordered_map<std::string_view, command_creator> command_registry;
-
 public:
 	command_factory() = default;
 	~command_factory() = default;
@@ -27,13 +25,13 @@ public:
 	command_factory(command_factory&&) = delete;
 	command_factory& operator=(command_factory&&) = delete;
 
-	std::optional<command_ptr> get(std::string_view command_name) const;
-
-	void register_command(const std::string_view command_name, command_creator creator);
-
+	command_ptr get_command(std::string_view command_name) const;
 	std::vector<std::string_view> get_command_names() const;
 
 	static constexpr std::string_view EXIT = "exit";
+
+protected:
+	using registry_base<std::string_view, command_creator>::get;
 };
 
 #endif

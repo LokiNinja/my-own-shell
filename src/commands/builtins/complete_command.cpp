@@ -10,7 +10,7 @@
 
 namespace {
 	bool registered = []() -> bool {
-		command_factory::instance().register_command(complete_command::NAME, []() -> command_ptr { return std::make_unique<complete_command>(); });
+		command_factory::instance().add(complete_command::NAME, []() -> command_ptr { return std::make_unique<complete_command>(); });
 		return true;
 	}();
 };
@@ -72,7 +72,7 @@ void complete_command::add_completion(size_t arg_pos, const std::vector<std::str
 	arg_pos++;
 
 	while (arg_pos < arguments.size()) {
-		completion_registry::instance().register_completion(arguments[arg_pos], script_path);
+		completion_registry::instance().add(arguments[arg_pos], script_path);
 		arg_pos++;
 	}
 }
@@ -87,7 +87,7 @@ void  complete_command::remove_completion(size_t arg_pos, const std::vector<std:
 
 	while (arg_pos < arguments.size()) {
 
-		completion_registry::instance().remove_completion(arguments[arg_pos]);
+		completion_registry::instance().remove(arguments[arg_pos]);
 
 		arg_pos++;
 	}

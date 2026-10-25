@@ -7,8 +7,11 @@
 #include <string_view>
 
 #include "utilities/singleton.h"
+#include "utilities/registry_base.h"
+#include "utilities/string_utilities.h"
 
-class completion_registry : public singleton<completion_registry> {
+class completion_registry : public singleton<completion_registry>, public registry_base<std::string, std::string,
+	string_utilities::string_view_hasher, std::equal_to<>> {
 	friend class singleton<completion_registry>;
 public:
 	completion_registry() = default;
@@ -19,14 +22,6 @@ public:
 
 	completion_registry(completion_registry&&) = delete;
 	completion_registry& operator=(completion_registry&&) = delete;
-
-	std::optional<std::string_view> get(std::string_view completion_alias) const;
-
-	void register_completion(const std::string& completion_alias, const std::string& script);
-	void remove_completion(const std::string& completion_alias);
-
-private:
-	std::unordered_map<std::string, std::string> completions;
 };
 
 #endif

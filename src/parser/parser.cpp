@@ -1,21 +1,37 @@
 
 #include <stdexcept>
 #include <optional>
+#include <memory>
+#include <algorithm>
 
 #include "parser/parser.h"
+#include "parser/parser_nodes.h"
+#include "parser/special_tokens.h"
 
 parser_node_ptr parser::parse() {
-	
+
 	reset_parsing();
 
 	if (is_end()) {
 		throw std::runtime_error("empty token stream");
 	}
 
-	auto root = parse_expression();
+	node_list_ptr root = std::make_unique<node_list_node>();
 
-	if (!is_end()) {
-		throw std::runtime_error("unexpected token");
+	while (!is_end()) {
+
+		auto next_command = parse_expression();
+
+		if (!is_end() && get_current_token().get_type() == run_background::TYPE) {
+			next_command = std::make_unique<run_background_node>(std::move(next_command));
+			token_position++;
+		}
+
+		root->add_node(std::move(next_command));
+	}
+
+	if (root == nullptr) {
+		throw std::runtime_error("invalid expression");
 	}
 
 	return root;
@@ -27,11 +43,7 @@ parser_node_ptr parser::parse_expression() {
 
 	command_node& command = static_cast<command_node&>(*root);
 
-	if (is_end()) {
-		return root;
-	}
-
-	while (!is_end()) {
+	while (!is_end() && !std::ranges::contains(special_tokens::COMMAND_LIST_DELIMETERS, get_current_token().get_type())) {
 
 		if (get_current_token().get_type() == integer::TYPE) {
 
@@ -51,6 +63,9 @@ parser_node_ptr parser::parse_expression() {
 		}
 		else if (get_current_token().get_type() == word::TYPE) {
 			parse_argument(command);
+		}
+		else {
+			throw std::runtime_error("unexpected token");
 		}
 	}
 
@@ -109,7 +124,6 @@ parser_node_ptr parser::parse_redirect(parser_node_ptr command, int descriptor) 
 }
 
 void parser::reset_parsing() {
-
 	token_position = 0;
 }
 

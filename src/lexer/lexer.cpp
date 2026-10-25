@@ -22,10 +22,6 @@ std::vector<token_ptr> lexer::tokenize() {
 
 	while (!at_end()) {
 
-		if (at_end()) {
-			break;
-		}
-
 		token_ptr current_token;
 
 		if (std::isspace(static_cast<unsigned char>(current_character()))) {
@@ -33,6 +29,9 @@ std::vector<token_ptr> lexer::tokenize() {
 		}
 		else if (current_character() == special_characters::GREATER_THAN) {
 			current_token = consume_redirect();
+		}
+		else if (current_character() == special_characters::AMPERSAND) {
+			current_token = consume_run_background();
 		}
 		else {
 			current_token = consume_word_or_int();
@@ -160,6 +159,13 @@ void lexer::consume_characters(std::string& token_string) {
 		
 		current_pos++;
 	}
+}
+
+token_ptr lexer::consume_run_background() {
+	
+	current_pos++;
+
+	return std::make_unique<run_background>();
 }
 
 token_ptr lexer::consume_redirect() {

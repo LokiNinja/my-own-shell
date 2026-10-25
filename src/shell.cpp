@@ -11,6 +11,7 @@
 #include "parser/parser.h"
 #include "completion/completion.h"
 #include "commands/command_factory.h"
+#include "execution/background_registry.h"
 
 
 void shell::run() {
@@ -20,6 +21,8 @@ void shell::run() {
 	while (true) {
 
 		auto input_opt = get_input("$ ");
+
+		background_registry::instance().reap();
 
 		if (!input_opt)
 			break;

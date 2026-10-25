@@ -11,7 +11,7 @@ namespace fs = std::filesystem;
 
 namespace {
 	bool registered = []() -> bool {
-		command_factory::instance().register_command(cd_command::NAME, []() -> command_ptr { return std::make_unique<cd_command>(); });
+		command_factory::instance().add(cd_command::NAME, []() -> command_ptr { return std::make_unique<cd_command>(); });
 		return true;
 	}();
 }

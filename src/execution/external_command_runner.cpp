@@ -1,18 +1,8 @@
-#ifndef EXTERNAL_COMMAND_RUNNER_H_
-#define EXTERNAL_COMMAND_RUNNER_H_
 
-#include <sys/wait.h>
-#include <unistd.h>
-#include <stdlib.h>
-#include <vector>
-#include <algorithm>
-#include <optional>
-#include <unordered_map>
 
-#include "utilities/string_utilities.h"
-#include "utilities/file_utilities.h"
-#include "commands/command_exceptions.h"
+#include "execution/external_command_runner.h"
 #include "posix/process_output.h"
+#include "posix/file_descriptor.h"
 #include "posix/descriptor_redirect.h"
 
 #define EXIT_ON_FAILURE(expr) \
@@ -25,15 +15,9 @@
 
 namespace external_command_runner {
 
-	using environment_variables = std::unordered_map<std::string, std::string>;
-
 	namespace {
-		enum output_mode {
-			no_capture,
-			capture
-		};
 
-		inline process_output try_run_internal(std::vector<std::string>& arguments, const environment_variables& env, output_mode mode = output_mode::no_capture) {
+		process_output try_run_internal(std::vector<std::string>& arguments, const environment_variables& env, output_mode mode) {
 			std::optional<std::string> path;
 
 			if (arguments[0].find('/') != std::string::npos)
@@ -68,7 +52,8 @@ namespace external_command_runner {
 				::close(read_write[1]);
 				throw command_failed_error(arguments[0]);
 			}
-			else if (pid == 0) {
+
+			if (pid == 0) {
 
 				::close(read_write[0]);
 
@@ -98,19 +83,32 @@ namespace external_command_runner {
 				::close(read_write[0]);
 			}
 
-			return process_output(std::move(read), pid);
-		}
-	}
+			if (current_mode == execution_mode::background) {
+				auto& registry = background_registry::instance();
+				auto local_id = registry.add_job(pid);
+				registry.print(local_id);
+			}
 
-	inline void try_run(std::vector<std::string>& arguments, const environment_variables& env = {}) {
+			return process_output(std::move(read), pid, current_mode);
+		}
+	};
+
+	void try_run(std::vector<std::string>& arguments, const environment_variables& env) {
 		try_run_internal(arguments, env, output_mode::no_capture);
 	}
 
-	inline process_output try_run_output(std::vector<std::string>& arguments, const environment_variables& env = {}) {
+	process_output try_run_output(std::vector<std::string>& arguments, const environment_variables& env) {
 		return try_run_internal(arguments, env, output_mode::capture);
 	}
-}
+
+	void set_mode(execution_mode new_mode) noexcept {
+		current_mode = new_mode;
+	}
+
+	execution_mode get_mode() noexcept {
+		return current_mode;
+	}
+
+};
 
 #undef EXIT_ON_FAILURE
-
-#endif

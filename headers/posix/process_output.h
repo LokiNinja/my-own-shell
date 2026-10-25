@@ -4,6 +4,7 @@
 #include <string>
 
 #include "posix/file_descriptor.h"
+#include "execution/external_command_runner.h"
 
 class process_output {
 public:
@@ -11,9 +12,9 @@ public:
 	process_output() = delete;
 	~process_output() noexcept;
 
-	process_output(file_descriptor&& descriptor, int process_id) noexcept : descriptor(std::move(descriptor)), process_id(process_id) {}
+	process_output(file_descriptor&& descriptor, int process_id, external_command_runner::execution_mode mode = external_command_runner::execution_mode::foreground) noexcept : descriptor(std::move(descriptor)), process_id(process_id), mode(mode) {}
 
-	process_output(process_output&& output)  noexcept : descriptor(std::move(output.descriptor)), process_id(output.process_id) {}
+	process_output(process_output&& output)  noexcept = default;
 	process_output& operator=(process_output&&) = delete;
 
 	process_output(const process_output&) = delete;
@@ -23,6 +24,7 @@ public:
 	std::string read() const;
 
 private:
+	external_command_runner::execution_mode mode;
 	file_descriptor descriptor;
 	int process_id;
 };

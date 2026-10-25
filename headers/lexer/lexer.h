@@ -45,6 +45,7 @@ private:
 	void consume_double_quotes(std::string& token_string);
 	void consume_characters(std::string& token_string);
 	token_ptr consume_redirect();
+	token_ptr consume_run_background();
 	void consume_escape_sequence(std::string& token_string, escape_mode mode);
 	void escape_one(std::string& token_string);
 	std::optional<const char> peek() const;

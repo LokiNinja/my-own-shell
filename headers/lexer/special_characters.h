@@ -9,6 +9,7 @@ namespace special_characters {
 	constexpr char DOUBLE_QUOTE = '\"';
 	constexpr char BACKSLASH = '\\';
 	constexpr char GREATER_THAN = '>';
+	constexpr char AMPERSAND = '&';
 
 	constexpr std::array<const char, 2> QUOTES = {	
 		special_characters::SINGLE_QUOTE,
@@ -20,8 +21,9 @@ namespace special_characters {
 		special_characters::BACKSLASH
 	};
 
-	constexpr std::array<const char, 1> DELIMITERS = {
-		special_characters::GREATER_THAN
+	constexpr std::array<const char, 2> DELIMITERS = {
+		special_characters::GREATER_THAN,
+		special_characters::AMPERSAND
 	};
 }
 
