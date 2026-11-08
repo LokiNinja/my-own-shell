@@ -6,11 +6,11 @@
 
 
 void process_output::wait() {
-	if (mode == external_command_runner::execution_mode::background) {
+	if (mode == external_command_runner::wait_mode::no_wait) {
 		return;
 	}
-	::waitpid(process_id, nullptr, 0);
 	descriptor.read();
+	::waitpid(process_id, nullptr, 0);
 }
 
 std::string process_output::read() const {

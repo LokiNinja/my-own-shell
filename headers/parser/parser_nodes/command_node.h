@@ -20,7 +20,7 @@ public:
 	command_node(command_node&&) = delete;
 	command_node& operator=(command_node&&) = delete;
 
-	void execute() override;
+	void execute(execution_context& context) override;
 
 	void add_argument(const std::string& argument) { arguments.push_back(argument); }
 

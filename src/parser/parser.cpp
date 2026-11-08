@@ -20,18 +20,17 @@ parser_node_ptr parser::parse() {
 
 	while (!is_end()) {
 
+		const size_t start_pos = get_current_token().get_start();
+
 		auto next_command = parse_expression();
 
 		if (!is_end() && get_current_token().get_type() == run_background::TYPE) {
-			next_command = std::make_unique<run_background_node>(std::move(next_command));
+
+			next_command = std::make_unique<run_background_node>(std::move(next_command), std::pair(start_pos, get_current_token().get_end()));
 			token_position++;
 		}
 
 		root->add_node(std::move(next_command));
-	}
-
-	if (root == nullptr) {
-		throw std::runtime_error("invalid expression");
 	}
 
 	return root;
@@ -142,7 +141,9 @@ std::optional<std::reference_wrapper<const token>> parser::peek() const {
 }
 
 void parser::advance() {
+
 	token_position++;
+
 	if (!is_end() && get_current_token().get_type() == whitespace::TYPE) {
 		token_position++;
 	}

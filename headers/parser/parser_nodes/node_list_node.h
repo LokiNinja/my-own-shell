@@ -21,7 +21,7 @@ public:
     node_list_node(node_list_node&&) = delete;
     node_list_node& operator=(node_list_node&&) = delete;
 
-    void execute() override;
+    void execute(execution_context& context) override;
 
     void add_node(parser_node_ptr node_ptr) {
         nodes.push_back(std::move(node_ptr));

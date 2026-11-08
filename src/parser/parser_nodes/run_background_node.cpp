@@ -3,12 +3,21 @@
 #include <unistd.h>
 
 #include "parser/parser_nodes/run_background_node.h"
-#include "execution/scoped_execution_context.h"
+#include "execution/execution_context.h"
 #include "execution/external_command_runner.h"
+#include "execution/background_registry.h"
 
-void run_background_node::execute() {
+void run_background_node::execute(execution_context& context) {
 
-	scoped_execution_context context(external_command_runner::execution_mode::background);
+	context.is_background = true;
 
-	node->execute();
+	auto& registry = background_registry::instance();
+
+	node->execute(context);
+
+	std::string_view command = context.source.substr(span.first, span.second - span.first);
+
+	auto local_id = registry.add_job(context.process_id, command);
+	
+	registry.print_spawn(local_id);
 }

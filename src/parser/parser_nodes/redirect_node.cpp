@@ -4,7 +4,7 @@
 #include "parser/parser_nodes/redirect_node.h"
 #include "posix/descriptor_redirect.h"
 
-void redirect_node::execute() {
+void redirect_node::execute(execution_context& context) {
 
 	constexpr static int MODE = S_IRUSR | S_IWUSR | S_IRGRP | S_IWGRP | S_IROTH | S_IWOTH;
 	int flags = O_CREAT | O_WRONLY;
@@ -28,5 +28,5 @@ void redirect_node::execute() {
 
 	const descriptor_redirect redirect_output(descriptor, output_file);
 
-	command->execute();
+	command->execute(context);
 }

@@ -1,6 +1,7 @@
 
 #include "commands/command_factory.h"
 #include "commands/builtins/jobs_command.h"
+#include "execution/background_registry.h"
 
 namespace {
 	bool registered = []() -> bool {
@@ -10,5 +11,5 @@ namespace {
 }
 
 void jobs_command::run(const std::vector<std::string>& arguments) {
-
+	background_registry::instance().print_all();
 }

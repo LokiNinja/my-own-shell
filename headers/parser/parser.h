@@ -3,6 +3,7 @@
 
 #include <vector>
 #include <memory>
+#include <optional>
 
 #include "parser/parser_nodes.h"
 #include "lexer/tokens.h"

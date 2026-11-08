@@ -30,7 +30,7 @@ public:
 	redirect_node(redirect_node&&) = delete;
 	redirect_node& operator=(redirect_node&&) = delete;
 
-	void execute() override;
+	void execute(execution_context& context) override;
 
 private:
 	parser_node_ptr command;

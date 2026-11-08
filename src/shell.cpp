@@ -12,6 +12,8 @@
 #include "completion/completion.h"
 #include "commands/command_factory.h"
 #include "execution/background_registry.h"
+#include "execution/execution_context.h"
+#include "utilities/string_utilities.h"
 
 
 void shell::run() {
@@ -24,27 +26,31 @@ void shell::run() {
 
 		background_registry::instance().reap();
 
+		execution_context context;
+
 		if (!input_opt)
 			break;
 
-		std::string input = *input_opt;
-
-		if (input.empty())
+		if ((*input_opt).empty())
 			continue;
 
-		if (input == command_factory::EXIT)
+		context.source = *input_opt;
+
+		string_utilities::trim(context.source);
+
+		if (context.source == command_factory::EXIT)
 			break;
 
-		auto tokens = lexer(std::move(input)).tokenize();
+		auto tokens = lexer(context.source).tokenize();
 
 		if (tokens.empty())
 			continue;
 
 		try {
 			auto root = parser(tokens).parse();
-			root->execute();
+			root->execute(context);
 		}
-		catch (const std::runtime_error& ex) {
+		catch (const std::exception& ex) {
 			std::cerr << ex.what() << std::endl;
 		}
 	}

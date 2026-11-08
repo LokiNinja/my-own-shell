@@ -1,12 +1,2 @@
-CMakeLists.txt
-CMakeSettings.json
-README.md
-build
-codecrafters.yml
-headers
-run_local.sh
-src
-test
-test.txt
-vcpkg-configuration.json
-vcpkg.json
+hello world
+try again

@@ -4,6 +4,8 @@
 #include <memory>
 #include <vector>
 
+#include "execution/execution_context.h"
+
 class parser_node;
 
 using parser_node_ptr = std::unique_ptr<parser_node>;
@@ -25,7 +27,7 @@ public:
 	parser_node(parser_node&&) = delete;
 	parser_node& operator=(parser_node&&) = delete;
 
-	virtual void execute() = 0;
+	virtual void execute(execution_context& context) = 0;
 	virtual parser_node_type get_type() const = 0;
 
 protected:

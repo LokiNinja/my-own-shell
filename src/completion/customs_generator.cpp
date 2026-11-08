@@ -3,6 +3,7 @@
 #include "completion/customs_generator.h"
 #include "completion/completion_registry.h"
 #include "execution/external_command_runner.h"
+#include "execution/external_command.h"
 #include "utilities/string_utilities.h"
 #include "posix/process_output.h"
 
@@ -18,7 +19,9 @@ auto customs_generator::generate() const -> generator_type {
 		{ "COMP_POINT", std::to_string(rl_point) }
 	};
 
-	process_output output = external_command_runner::try_run_output(arguments, vars);
+	external_command to_run(std::move(arguments));
+
+	process_output output = external_command_runner::try_run_output(to_run, vars);
 
 	std::string flat_completions = output.read();
 

@@ -24,6 +24,8 @@ std::vector<token_ptr> lexer::tokenize() {
 
 		token_ptr current_token;
 
+		size_t token_start = current_pos;
+
 		if (std::isspace(static_cast<unsigned char>(current_character()))) {
 			current_token = consume_whitespace();
 		}
@@ -37,6 +39,8 @@ std::vector<token_ptr> lexer::tokenize() {
 			current_token = consume_word_or_int();
 		}
 
+		current_token->set_source_span({ token_start, current_pos });
+		
 		tokens.push_back(std::move(current_token));
 	}
 

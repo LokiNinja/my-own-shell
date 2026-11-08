@@ -7,7 +7,6 @@
 #include <vector>
 
 #include "tokens/token.h"
-#include "utilities/string_utilities.h"
 
 class lexer {
 public:
@@ -26,7 +25,7 @@ public:
 	lexer(lexer&&) = delete;
 	lexer& operator=(lexer&&) = delete;
 
-	explicit lexer(std::string&& input) : input(std::move(input)) { string_utilities::trim(input); }
+	explicit lexer(std::string& input) : input(input) {}
 
 	std::vector<token_ptr> tokenize();
 
