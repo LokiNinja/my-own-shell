@@ -53,8 +53,8 @@ void background_registry::reap() {
 void background_registry::print_all() const {
 	auto job_ids = get_sorted_ids();
 
-	for (size_t i = job_ids.size(); i > 0 ; i--) {
-		print(job_ids[i - 1], i == job_ids.size());
+	for (size_t i = 0; i < job_ids.size(); i++) {
+		print(job_ids[i], i);
 	}
 }
 
@@ -70,7 +70,7 @@ std::vector<int> background_registry::get_sorted_ids() const {
 	return ids;
 }
 
-void background_registry::print(int id, bool most_recent) const {
+void background_registry::print(int id, int index) const {
 	auto it = registry.find(id);
 
 	if (it == registry.end())
@@ -78,7 +78,12 @@ void background_registry::print(int id, bool most_recent) const {
 
 	auto& job = it->second;
 
-	std::string_view most_recent_marker = most_recent ? "+" : "";
+	std::string_view marker = " ";
 
-	std::cout << "[" << job.id << "]" << most_recent_marker << "  " << std::left << std::setw(24) << job.status << job.command << std::endl;
+	if (index + 1 == registry.size())
+		marker = "+";
+	if (index + 2 == registry.size())
+		marker = "-";
+
+	std::cout << "[" << job.id << "]" << marker << " " << std::left << std::setw(24) << job.status << job.command << std::endl;
 }

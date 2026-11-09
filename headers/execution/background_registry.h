@@ -45,7 +45,7 @@ private:
 	int next_id = 0;
 
 	std::vector<int> get_sorted_ids() const;
-	void print(int id, bool most_recent) const;
+	void print(int id, int index) const;
 };
 
 #endif
