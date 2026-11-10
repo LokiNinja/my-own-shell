@@ -17,6 +17,7 @@ struct background_job {
 
 	struct statuses {
 		static constexpr std::string_view RUNNING = "Running";
+		static constexpr std::string_view DONE = "Done";
 	};
 };
 
@@ -32,7 +33,7 @@ public:
 	background_registry(background_registry&&) = delete;
 	background_registry& operator=(background_registry&&) = delete;
 
-	int add_job(pid_t pid, std::string_view command);
+	int add_job(pid_t pid, std::string command);
 	void print_spawn(int id) const;
 	void print_all() const;
 	void reap();
@@ -46,6 +47,7 @@ private:
 
 	std::vector<int> get_sorted_ids() const;
 	void print(int id, int index) const;
+	void reap_running(background_job& job);
 };
 
 #endif

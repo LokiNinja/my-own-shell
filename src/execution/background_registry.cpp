@@ -8,13 +8,13 @@
 #include "execution/background_registry.h"
 
 
-int background_registry::add_job(pid_t pid, std::string_view command) {
+int background_registry::add_job(pid_t pid, std::string command) {
 	next_id++;
 
 	background_job job = {
 		next_id,
 		pid,
-		std::string(command),
+		command,
 		background_job::statuses::RUNNING
 	};
 
@@ -35,18 +35,27 @@ void background_registry::print_spawn(int id) const {
 void background_registry::reap() {
 	
 	for (auto it = registry.begin(); it != registry.end();) {
-		pid_t result = waitpid(it->second.pid, nullptr, WNOHANG);
 
-		if (result == -1 && errno != ECHILD) {
-			throw std::system_error(errno, std::generic_category(), "waitpid");
-		}
-
-		if (result > 0 || (result == -1 && errno == ECHILD)) {
+		if (it->second.status == background_job::statuses::DONE) {
 			it = registry.erase(it);
 			continue;
 		}
-
+		
+		reap_running(it->second);
+		
 		++it;
+	}
+}
+
+void background_registry::reap_running(background_job& job) {
+	pid_t result = waitpid(job.pid, nullptr, WNOHANG);
+
+	if (result == -1 && errno != ECHILD) {
+		throw std::system_error(errno, std::generic_category(), "waitpid");
+	}
+
+	if (result > 0 || (result == -1 && errno == ECHILD)) {
+		job.status = background_job::statuses::DONE;
 	}
 }
 

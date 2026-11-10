@@ -15,7 +15,7 @@ void run_background_node::execute(execution_context& context) {
 
 	node->execute(context);
 
-	std::string_view command = context.source.substr(span.first, span.second - span.first);
+	std::string command = context.source.substr(span.first, span.second - span.first - 1);
 
 	auto local_id = registry.add_job(context.process_id, command);
 	
