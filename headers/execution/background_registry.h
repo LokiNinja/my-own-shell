@@ -5,6 +5,8 @@
 #include <vector>
 #include <string>
 #include <string_view>
+#include <chrono>
+#include <functional>
 
 #include "utilities/singleton.h"
 #include "utilities/registry_base.h"
@@ -14,6 +16,7 @@ struct background_job {
 	pid_t pid;
 	std::string command;
 	std::string_view status;
+	std::chrono::time_point<std::chrono::steady_clock> started_at;
 
 	struct statuses {
 		static constexpr std::string_view RUNNING = "Running";
@@ -33,9 +36,8 @@ public:
 	background_registry(background_registry&&) = delete;
 	background_registry& operator=(background_registry&&) = delete;
 
-	int add_job(pid_t pid, std::string command);
-	void print_spawn(int id) const;
-	void print_all() const;
+	background_job add_job(pid_t pid, std::string command);
+	void print(std::function<bool(const background_job&)> filter = [](const background_job&) { return true;  }) const;
 	void reap();
 
 protected:
@@ -46,7 +48,7 @@ private:
 	int next_id = 0;
 
 	std::vector<int> get_sorted_ids() const;
-	void print(int id, int index) const;
+	void print(const background_job&, int index) const;
 	void reap_running(background_job& job);
 };
 

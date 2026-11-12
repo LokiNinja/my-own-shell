@@ -1,6 +1,7 @@
 
 
 #include <unistd.h>
+#include <iostream>
 
 #include "parser/parser_nodes/run_background_node.h"
 #include "execution/execution_context.h"
@@ -17,7 +18,7 @@ void run_background_node::execute(execution_context& context) {
 
 	std::string command = context.source.substr(span.first, span.second - span.first - 1);
 
-	auto local_id = registry.add_job(context.process_id, command);
+	const auto& job = registry.add_job(context.process_id, command);
 	
-	registry.print_spawn(local_id);
+	std::cout << "[" << job.id << "] " << job.pid << std::endl;
 }

@@ -11,5 +11,8 @@ namespace {
 }
 
 void jobs_command::run(const std::vector<std::string>& arguments) {
-	background_registry::instance().print_all();
+	auto& registry = background_registry::instance();
+	
+	registry.reap();
+	registry.print();
 }

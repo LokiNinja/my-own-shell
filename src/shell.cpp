@@ -22,9 +22,9 @@ void shell::run() {
 	
 	while (true) {
 
-		auto input_opt = get_input("$ ");
+		update_jobs();
 
-		background_registry::instance().reap();
+		auto input_opt = get_input("$ ");
 
 		execution_context context;
 
@@ -67,4 +67,15 @@ std::optional<std::string> shell::get_input(std::string&& prompt) const {
 	free(line);
 
 	return input;
+}
+
+void shell::update_jobs() const {
+	auto& jobs_registry = background_registry::instance();
+	
+	jobs_registry.reap();
+
+	jobs_registry.print([](const background_job& job) {
+		return job.status == background_job::statuses::DONE;
+	});
+
 }

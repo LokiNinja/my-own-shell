@@ -8,32 +8,24 @@
 #include "execution/background_registry.h"
 
 
-int background_registry::add_job(pid_t pid, std::string command) {
+background_job background_registry::add_job(pid_t pid, std::string command) {
 	next_id++;
 
 	background_job job = {
 		next_id,
 		pid,
 		command,
-		background_job::statuses::RUNNING
+		background_job::statuses::RUNNING,
+		std::chrono::steady_clock::now()
 	};
 
 	add(next_id, job);
 
-	return next_id;
-}
-
-void background_registry::print_spawn(int id) const {
-	auto it = registry.find(id);
-
-	if (it == registry.end())
-		return;
-
-	std::cout << "[" << it->first << "] " << (it->second).pid << std::endl;
+	return job;
 }
 
 void background_registry::reap() {
-	
+
 	for (auto it = registry.begin(); it != registry.end();) {
 
 		if (it->second.status == background_job::statuses::DONE) {
@@ -59,11 +51,14 @@ void background_registry::reap_running(background_job& job) {
 	}
 }
 
-void background_registry::print_all() const {
+void background_registry::print(std::function<bool(const background_job&)> filter) const {
 	auto job_ids = get_sorted_ids();
 
 	for (size_t i = 0; i < job_ids.size(); i++) {
-		print(job_ids[i], i);
+		const auto& job = registry.at(job_ids[i]);
+		if (filter(job)) {
+			print(job, i);
+		}
 	}
 }
 
@@ -74,18 +69,14 @@ std::vector<int> background_registry::get_sorted_ids() const {
 	for (const auto& [id, job] : registry)
 		ids.push_back(id);
 
-	std::ranges::sort(ids);
+	std::ranges::sort(ids, [this](int lhs, int rhs) {
+		return registry.at(lhs).started_at < registry.at(rhs).started_at;
+	});
 
 	return ids;
 }
 
-void background_registry::print(int id, int index) const {
-	auto it = registry.find(id);
-
-	if (it == registry.end())
-		return;
-
-	auto& job = it->second;
+void background_registry::print(const background_job& job, int index) const {
 
 	std::string_view marker = " ";
 
