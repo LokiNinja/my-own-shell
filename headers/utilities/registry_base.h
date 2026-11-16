@@ -40,7 +40,6 @@ protected:
 	registry_base() = default;
 
 	std::unordered_map<K, V, Hash, Equal> registry;
-
 };
 
 #endif
