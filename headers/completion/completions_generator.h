@@ -8,7 +8,7 @@
 
 class completions_generator : public shell_generator<std::string, std::string> {
 public:
-	completions_generator() = default;
+	completions_generator() = delete;
 	~completions_generator() = default;
 
 	explicit completions_generator(const std::string& prefix) : shell_generator(prefix) {}
@@ -19,7 +19,6 @@ public:
 	completions_generator(completions_generator&&) = delete;
 	completions_generator& operator=(completions_generator&&) = delete;
 private:
-
 	generator_type generate() const override;
 };
 

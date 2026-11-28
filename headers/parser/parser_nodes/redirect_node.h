@@ -8,12 +8,12 @@
 class redirect_node : public typed_parser_node<parser_node::parser_node_type::redirect> {
 public:
 
-	enum file_mode {
+	enum class file_mode {
 		truncate,
 		append
 	};
 
-	enum standard_streams {
+	enum class standard_streams {
 		standard_out = 1,
 		standard_error = 2
 	};

@@ -11,17 +11,17 @@ auto customs_generator::generate() const -> generator_type {
 
 	auto script = completion_registry::instance().get(command_name);
 	
-	std::vector<std::string> arguments = { std::string(*script), std::string(command_name),
-		std::string(seed), previous_word };
-
-	external_command_runner::environment_variables vars = {
+	environment_variables vars = {
 		{ "COMP_LINE", rl_line_buffer},
 		{ "COMP_POINT", std::to_string(rl_point) }
 	};
 
-	external_command to_run(std::move(arguments));
+	auto& seed = get_seed();
 
-	process_output output = external_command_runner::try_run_output(to_run, vars);
+	external_command to_run({ std::string(*script), std::string(command_name),
+		std::string(seed), previous_word });
+
+	process_output output = external_command_runner::run_with_output(to_run, vars);
 
 	std::string flat_completions = output.read();
 

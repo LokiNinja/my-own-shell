@@ -38,33 +38,32 @@ public:
 		return result;
 	}
 
-	generator_type generate(N seed_value) {
-		seed = std::move(seed_value);
-		return generate();
-	}
-
-	virtual generator_type generate() const = 0;
-
-protected:
-	shell_generator(N seed) : seed(std::move(seed)) {}
-
-	// Workaround for GCC 14.2 libstdc++ std::generator
-	// move-assignment bug (PR118196).
-	std::optional<generator_type> generator;
-	std::optional<iterator_type> current;
-
-	N seed;
-
-private:
 	void reset(N seed_value) {
 		// Workaround for GCC 14.2 libstdc++ std::generator
 		// move-assignment bug (PR118196).
 		current.reset();
 		generator.reset();
 
-		generator.emplace(generate(std::move(seed_value)));
+		seed = std::move(seed_value);
+
+		generator.emplace(generate());
 		current.emplace(generator->begin());
 	}
+
+protected:
+	virtual generator_type generate() const = 0;
+
+	shell_generator(N seed) : seed(std::move(seed)) {}
+
+	const N& get_seed() const { return seed; }
+
+private:
+	// Workaround for GCC 14.2 libstdc++ std::generator
+	// move-assignment bug (PR118196).
+	std::optional<generator_type> generator;
+	std::optional<iterator_type> current;
+
+	N seed;
 };
 
 #endif

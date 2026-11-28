@@ -5,8 +5,8 @@
 #include "completion/completion_registry.h"
 #include "completion/completions_generator.h"
 #include "completion/customs_generator.h"
-#include "commands/command_factory.h"
 #include "utilities/string_utilities.h"
+#include "constants.h"
 
 namespace completion {
 
@@ -25,7 +25,7 @@ namespace completion {
 		}
 
 		constexpr auto COMPLETION_QUOTE_CHARS_STORAGE =
-			array_to_c_string(special_characters::QUOTES);
+			array_to_c_string(constants::QUOTES);
 
 		constexpr const char* COMPLETION_QUOTE_CHARS = COMPLETION_QUOTE_CHARS_STORAGE.data();
 

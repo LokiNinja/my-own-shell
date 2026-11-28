@@ -5,20 +5,24 @@
 #include <string>
 #include <unordered_map>
 
-class process_output;
+#include "posix/process_output.h"
+
+using executable = const std::function<void()>;
+using environment_variables = std::unordered_map<std::string, std::string>;
 
 namespace external_command_runner {
 
-	enum wait_mode {
-		wait,
-		no_wait
-	};
+	int run(executable& command,
+		const environment_variables& env = {},
+		process_output::wait_mode wait = process_output::wait_mode::wait);
 
-	using environment_variables = std::unordered_map<std::string, std::string>;
+	process_output run_with_output(executable& command,
+		const environment_variables& env = {},
+		process_output::wait_mode wait = process_output::wait_mode::wait);
 
-	int try_run(const std::function<void()>& command, const environment_variables& env = {}, wait_mode wait = wait_mode::wait);
-
-	process_output try_run_output(const std::function<void()>& command, const environment_variables& env = {}, wait_mode wait = wait_mode::wait);
+	void run_pipeline(executable& left_command,
+		executable& right_command,
+		const environment_variables& env = {});
 }
 
 #endif

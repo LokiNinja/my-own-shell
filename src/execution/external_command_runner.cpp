@@ -14,100 +14,78 @@ namespace external_command_runner {
 
 	namespace {
 
-		enum output_mode {
-			no_capture,
-			capture
-		};
+		pid_t run_internal(executable& command, const environment_variables& env) {
 
-		struct run_flags {
-			output_mode capture;
-			wait_mode wait;
-		};
-
-		process_output try_run_internal(const std::function<void()>& command, const environment_variables& env, const run_flags& flags) {
-
-			int read_write[2];
-
-			if (::pipe(read_write) != 0) {
-				throw std::system_error(
-					errno,
-					std::generic_category(),
-					"pipe"
-				);
-			}
-
-			file_descriptor read(-1);
-			file_descriptor write(-1);
-
-			std::cout.flush();
-			std::cerr.flush();
-
-			pid_t pid = ::fork();
-
-			if (pid == -1) {
-				::close(read_write[0]);
-				::close(read_write[1]);
-				throw std::system_error(
-					errno,
-					std::generic_category(),
-					"fork"
-				);
-			}
-
+			pid_t pid = posix_utilities::fork_process();
+			
 			if (pid == 0) {
-
-				::close(read_write[0]);
-
-				std::optional<descriptor_redirect> redirect;
-
-				if (flags.capture == output_mode::capture) {
-					write = file_descriptor(read_write[1]);
-					redirect.emplace(1, write);
-				}
-				else {
-					::close(read_write[1]);
-				}
-
-				for (auto [key, value] : env) {
-					posix_utilities::exit_on_failure(::setenv(key.c_str(), value.c_str(), 1), "setenv");
-				}
+				posix_utilities::set_env_variables(env);
 
 				command();
+				
 				std::cout.flush();
 				std::cerr.flush();
+				
 				_exit(0);
 			}
 
-			::close(read_write[1]);
-
-			if (flags.capture == output_mode::capture) {
-				read = file_descriptor(read_write[0]);
-			}
-			else {
-				::close(read_write[0]);
-			}
-
-			return process_output(std::move(read), pid, flags.wait);
+			return pid;
 		}
 	};
 
-	int try_run(const std::function<void()>& command, const environment_variables& env, wait_mode mode) {
-		run_flags flags = {
-			output_mode::no_capture,
-			mode
-		};
+	pid_t run(executable& command, const environment_variables& env, process_output::wait_mode mode) {
+		pid_t pid = run_internal(command, env);
+		
+		if (mode == process_output::wait_mode::wait) {
+			posix_utilities::wait_for_process(pid);
+		}
 
-		auto output = try_run_internal(command, env, flags);
-		return output.get_process_id();
+		return pid;
 	}
 
-	process_output try_run_output(const std::function<void()>& command, const environment_variables& env, wait_mode mode) {
-		run_flags flags = {
-			output_mode::capture,
-			mode
+	process_output run_with_output(executable& command, const environment_variables& env, process_output::wait_mode mode) {
+
+		auto [read, write] = posix_utilities::create_pipe();
+
+		auto wrapped_command = [&]() {
+			read.close();
+			descriptor_redirect redirect(1, write);
+			write.close();
+			command();
 		};
 
-		return try_run_internal(command, env, flags);
+		pid_t pid = run_internal(wrapped_command, env);
+
+		return process_output(std::move(read), pid, mode);
+	}
+
+	void run_pipeline(executable& left_command, executable& right_command, const environment_variables& env) {
+		
+		auto [read, write] = posix_utilities::create_pipe();
+
+		auto wrapped_left_command = [&]() {
+			descriptor_redirect write_pipe(1, write);
+			write.close();
+			read.close();
+			left_command();
+		};
+
+		pid_t left_pid = run_internal(wrapped_left_command, env);
+
+		auto wrapped_right_command = [&]() {
+			descriptor_redirect read_pipe(0, read);
+			write.close();
+			read.close();
+			right_command();
+		};
+
+		pid_t right_pid = run_internal(wrapped_right_command, env);
+
+		read.close();
+		write.close();
+
+		posix_utilities::wait_for_process(left_pid);
+		posix_utilities::wait_for_process(right_pid);
 	}
 };
 

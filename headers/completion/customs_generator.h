@@ -11,7 +11,7 @@ public:
 	customs_generator() = delete;
 	~customs_generator() = default;
 
-	explicit customs_generator(std::string_view command_name, std::string_view previous_word, std::string_view prefix)
+	customs_generator(std::string_view command_name, std::string_view previous_word, std::string_view prefix)
 		: shell_generator(std::string(prefix)), previous_word(previous_word), command_name(command_name) {}
 
 	customs_generator(const customs_generator&) = delete;

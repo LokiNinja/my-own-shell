@@ -31,9 +31,11 @@ private:
 
 	void reset_parsing();
 	bool is_end() const;
-	parser_node_ptr parse_expression();
 	parser_node_ptr parse_command();
+	parser_node_ptr parse_command_name();
 	parser_node_ptr parse_redirect(parser_node_ptr command, int descriptor);
+	parser_node_ptr parse_pipeline(parser_node_ptr initial_command);
+	parser_node_ptr parse_run_background(parser_node_ptr command, std::pair<int, int> source_span);
 	void parse_argument(command_node& command);
 	const token& get_current_token() const;
 	std::optional<std::reference_wrapper<const token>> peek() const;

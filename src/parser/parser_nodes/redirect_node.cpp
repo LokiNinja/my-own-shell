@@ -18,7 +18,7 @@ void redirect_node::execute(execution_context& context) {
 	}
 	
 
-	int output_descriptor = open(filename.c_str(), flags, MODE);
+	int output_descriptor = ::open(filename.c_str(), flags, MODE);
 
 	if (output_descriptor == -1) {
 		throw std::system_error(errno, std::generic_category(), "open");

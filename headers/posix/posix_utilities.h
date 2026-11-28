@@ -2,7 +2,12 @@
 #define POSIX_UTILITIES_H_
 
 #include <unistd.h>
+#include <sys/wait.h>
 #include <cstdio>
+#include <utility>
+#include <iostream>
+
+#include "execution/external_command_runner.h"
 
 namespace posix_utilities {
 
@@ -12,6 +17,64 @@ namespace posix_utilities {
             _exit(1);
         }
     }
+
+    inline std::pair<file_descriptor, file_descriptor> create_pipe() {
+		int read_write[2];
+
+		if (::pipe(read_write) != 0) {
+			throw std::system_error(
+				errno,
+				std::generic_category(),
+				"pipe"
+			);
+		}
+
+		return {
+			file_descriptor(read_write[0]),
+			file_descriptor(read_write[1])
+		};
+    }
+
+	inline pid_t fork_process() {
+		std::cout.flush();
+		std::cerr.flush();
+
+		pid_t pid = ::fork();
+
+		if (pid == -1) {
+			throw std::system_error(
+				errno,
+				std::generic_category(),
+				"fork"
+			);
+		}
+
+		return pid;
+	}
+
+	inline void set_env_variables(const environment_variables& env) {
+		for (auto [key, value] : env) {
+			exit_on_failure(::setenv(key.c_str(), value.c_str(), 1), "setenv");
+		}
+	}
+
+	inline int wait_for_process(pid_t pid) {
+		int status;
+
+		while (::waitpid(pid, &status, 0) == -1) {
+			if (errno == EINTR) {
+				continue;
+			}
+
+			throw std::system_error(
+				errno,
+				std::generic_category(),
+				"waitpid"
+			);
+		}
+
+		return status;
+	}
 }
 
 #endif

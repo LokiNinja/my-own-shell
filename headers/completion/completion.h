@@ -1,12 +1,9 @@
 #ifndef COMPLETION_H_
 #define COMPLETION_H_
 
-#include <optional>
-#include <string_view>
 #include <memory>
 #include <string>
 
-#include "lexer/special_characters.h"
 #include "utilities/shell_generator.h"
 
 namespace completion {

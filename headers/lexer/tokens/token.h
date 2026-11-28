@@ -9,15 +9,17 @@ using token_span = std::pair<size_t, size_t>;
 class token {
 
 public:
-	enum token_type {
+	enum class token_type {
 		word,
 		integer,
 		redirect_truncate,
 		redirect_append,
 		run_background,
+		pipe,
 		whitespace
 	};
-	
+
+
 	virtual ~token() = default;
 
 	token(const token&) = delete;

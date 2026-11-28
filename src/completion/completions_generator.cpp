@@ -10,7 +10,7 @@ auto completions_generator::generate() const -> generator_type {
 	const command_factory& factory = command_factory::instance();
 
 	for (const auto name : factory.get_command_names()) {
-		if (name.starts_with(seed))
+		if (name.starts_with(get_seed()))
 			co_yield std::string(name);
 	}
 
@@ -22,6 +22,8 @@ auto completions_generator::generate() const -> generator_type {
 	std::string path(raw_path);
 
 	std::vector<std::string> directories = string_utilities::split(path, ':');
+
+	auto& seed = get_seed();
 
 	for (std::string_view directory : directories) {
 

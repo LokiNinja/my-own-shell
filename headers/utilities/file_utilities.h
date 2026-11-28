@@ -90,13 +90,12 @@ namespace file_utilities {
 			return std::nullopt;
 
 		std::string path(raw_path);
-
 		std::vector<std::string> directories = string_utilities::split(path, ':');
 
 		for (std::string_view directory : directories) {
 
 			auto path = find_first(directory, pred);
-			
+		
 			if (path.has_value())
 				return path;
 

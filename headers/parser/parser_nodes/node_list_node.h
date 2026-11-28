@@ -9,7 +9,7 @@ class node_list_node;
 
 using node_list_ptr = std::unique_ptr<node_list_node>;
 
-class node_list_node : public typed_parser_node<parser_node::node_list> {
+class node_list_node : public typed_parser_node<parser_node::parser_node_type::node_list> {
 public:
 
     node_list_node() = default;

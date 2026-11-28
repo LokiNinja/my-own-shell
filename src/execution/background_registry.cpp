@@ -31,7 +31,7 @@ void background_registry::reap() {
 
 		auto& job = it->second;
 		
-		pid_t result = waitpid(job.pid, nullptr, WNOHANG);
+		pid_t result = ::waitpid(job.pid, nullptr, WNOHANG);
 
 		if (result == -1 && errno != ECHILD) {
 			throw std::system_error(errno, std::generic_category(), "waitpid");

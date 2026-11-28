@@ -1,6 +1,3 @@
-
-#include <unistd.h>
-
 #include "posix/file_descriptor.h"
 
 std::string file_descriptor::read() const {

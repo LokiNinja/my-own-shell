@@ -12,12 +12,14 @@ using parser_node_ptr = std::unique_ptr<parser_node>;
 
 class parser_node {
 public:
-	enum parser_node_type {
+	enum class parser_node_type {
 		command,
 		redirect,
 		node_list,
-		run_background
+		run_background,
+		pipeline
 	};
+
 
 	virtual ~parser_node() = default;
 

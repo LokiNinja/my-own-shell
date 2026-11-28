@@ -22,10 +22,13 @@ private:
 
 class invalid_argument_count : public command_error {
 public:
-    explicit invalid_argument_count(std::string_view command_name, const std::vector<std::string_view>& argument_names) : command_error(build_message(command_name, argument_names)) {}
+    explicit invalid_argument_count(std::string_view command_name,
+        const std::vector<std::string_view>& argument_names) :
+        command_error(build_message(command_name, argument_names)) {}
 
 private:
-    static std::string build_message(std::string_view command_name, const std::vector<std::string_view>& argument_names) {
+    static std::string build_message(std::string_view command_name,
+        const std::vector<std::string_view>& argument_names) {
 
         std::string message = "invalid number of arguments. usage: " + std::string(command_name);
 

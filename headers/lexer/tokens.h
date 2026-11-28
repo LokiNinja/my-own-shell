@@ -2,11 +2,12 @@
 #define TOKENS_H_
 
 #include "tokens/token.h"
-#include "tokens/word.h"
-#include "tokens/redirect_truncate.h"
-#include "tokens/redirect_append.h"
-#include "tokens/integer.h"
-#include "tokens/whitespace.h"
-#include "tokens/run_background.h"
+#include "tokens/word_token.h"
+#include "tokens/redirect_truncate_token.h"
+#include "tokens/redirect_append_token.h"
+#include "tokens/integer_token.h"
+#include "tokens/whitespace_token.h"
+#include "tokens/run_background_token.h"
+#include "tokens/pipe_token.h"
 
 #endif

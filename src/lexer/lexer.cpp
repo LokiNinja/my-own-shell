@@ -4,7 +4,8 @@
 
 #include "lexer/lexer.h"
 #include "lexer/tokens.h"
-#include "lexer/special_characters.h"
+#include "constants.h"
+#include "utilities/enum_utilities.h"
 
 //TODO: for debug only, remove
 #include <iostream>
@@ -29,11 +30,14 @@ std::vector<token_ptr> lexer::tokenize() {
 		if (std::isspace(static_cast<unsigned char>(current_character()))) {
 			current_token = consume_whitespace();
 		}
-		else if (current_character() == special_characters::GREATER_THAN) {
+		else if (current_character() == constants::GREATER_THAN) {
 			current_token = consume_redirect();
 		}
-		else if (current_character() == special_characters::AMPERSAND) {
+		else if (current_character() == constants::AMPERSAND) {
 			current_token = consume_run_background();
+		}
+		else if (current_character() == constants::PIPE) {
+			current_token = consume_pipe();
 		}
 		else {
 			current_token = consume_word_or_int();
@@ -60,7 +64,7 @@ token_ptr lexer::consume_whitespace() {
 		current_pos++;
 	}
 
-	return std::make_unique<whitespace>(count);
+	return std::make_unique<whitespace_token>(count);
 }
 
 const char lexer::current_character() const {
@@ -82,10 +86,10 @@ token_ptr lexer::consume_word_or_int() {
 										});
 
 	if (is_all_digits) {
-		return std::make_unique<integer>(std::stoi(next_word));
+		return std::make_unique<integer_token>(std::stoi(next_word));
 	}
 
-	return std::make_unique<word>(next_word);
+	return std::make_unique<word_token>(next_word);
 }
 
 std::string lexer::consume_word() {
@@ -93,15 +97,15 @@ std::string lexer::consume_word() {
 
 	while (!at_end() &&
 		!std::isspace(static_cast<unsigned char>(current_character())) &&
-		!std::ranges::contains(special_characters::DELIMITERS, current_character())) {
+		!std::ranges::contains(constants::WORD_DELIMETERS, current_character())) {
 
-		if (current_character() == special_characters::SINGLE_QUOTE) {
+		if (current_character() == constants::SINGLE_QUOTE) {
 			consume_quotes(current_word);
 		}
-		else if (current_character() == special_characters::DOUBLE_QUOTE) {
+		else if (current_character() == constants::DOUBLE_QUOTE) {
 			consume_double_quotes(current_word);
 		}
-		else if (current_character() == special_characters::BACKSLASH) {
+		else if (current_character() == constants::BACKSLASH) {
 			consume_escape_sequence(current_word, escape_mode::none);
 		}
 		else {
@@ -114,9 +118,9 @@ std::string lexer::consume_word() {
 void lexer::consume_quotes(std::string& token_string) {
 	current_pos++;
 
-	while (!at_end() && current_character() != special_characters::SINGLE_QUOTE) {
+	while (!at_end() && current_character() != constants::SINGLE_QUOTE) {
 		
-		if (current_character() == special_characters::BACKSLASH) {
+		if (current_character() == constants::BACKSLASH) {
 			consume_escape_sequence(token_string, escape_mode::single_quotes);
 			continue;
 		}
@@ -133,9 +137,9 @@ void lexer::consume_quotes(std::string& token_string) {
 void lexer::consume_double_quotes(std::string& token_string) {
 	current_pos++;
 	
-	while (!at_end() && current_character() != special_characters::DOUBLE_QUOTE) {
+	while (!at_end() && current_character() != constants::DOUBLE_QUOTE) {
 		
-		if (current_character() == special_characters::BACKSLASH) {
+		if (current_character() == constants::BACKSLASH) {
 			consume_escape_sequence(token_string, escape_mode::double_quotes);
 			continue;
 		}
@@ -151,10 +155,10 @@ void lexer::consume_double_quotes(std::string& token_string) {
 
 void lexer::consume_characters(std::string& token_string) {
 	while (	!at_end() && !std::isspace(static_cast<unsigned char>(current_character())) 
-			&& !std::ranges::contains(special_characters::QUOTES, current_character())
-			&& !std::ranges::contains(special_characters::DELIMITERS, current_character())) {
+			&& !std::ranges::contains(constants::QUOTES, current_character())
+			&& !std::ranges::contains(constants::WORD_DELIMETERS, current_character())) {
 		
-		if (current_character() == special_characters::BACKSLASH) {
+		if (current_character() == constants::BACKSLASH) {
 			consume_escape_sequence(token_string, escape_mode::none);
 			continue;
 		}
@@ -169,18 +173,24 @@ token_ptr lexer::consume_run_background() {
 	
 	current_pos++;
 
-	return std::make_unique<run_background>();
+	return std::make_unique<run_background_token>();
+}
+
+token_ptr lexer::consume_pipe() {
+
+	current_pos++;
+
+	return std::make_unique<pipe_token>();
 }
 
 token_ptr lexer::consume_redirect() {
 	current_pos++;
-	if (current_character() == special_characters::GREATER_THAN) {
+	if (current_character() == constants::GREATER_THAN) {
 		current_pos++;
-		return std::make_unique<redirect_append>();
+		return std::make_unique<redirect_append_token>();
 	}
-	return std::make_unique<redirect_truncate>();
+	return std::make_unique<redirect_truncate_token>();
 }
-
 
 void lexer::consume_escape_sequence(std::string& token_string, escape_mode mode) {
 	
@@ -199,7 +209,7 @@ void lexer::consume_escape_sequence(std::string& token_string, escape_mode mode)
 		return;
 	}
 	
-	if (std::ranges::contains(special_characters::DOUBLE_QUOTE_ESCAPE_SEQUENCES, next_character.value())) {
+	if (std::ranges::contains(constants::DOUBLE_QUOTE_ESCAPE_SEQUENCES, next_character.value())) {
 		escape_one(token_string);
 	}
 }

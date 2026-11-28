@@ -10,7 +10,7 @@ class file_descriptor {
 public:
 	explicit file_descriptor(int descriptor) : descriptor(descriptor) {}
 
-	file_descriptor() = delete;
+	file_descriptor() : descriptor(-1) {}
 	~file_descriptor() noexcept {
 		close();
 	}
@@ -24,10 +24,8 @@ public:
 	int get() const noexcept { return descriptor; };
 
 	std::string read() const;
-
-private:
 	void close();
-
+private:
 	int descriptor;
 };
 
