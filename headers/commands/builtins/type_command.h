@@ -1,7 +1,7 @@
 #ifndef TYPE_COMMAND_H_
 #define TYPE_COMMAND_H_
 
-#include "../typed_command.h"
+#include "commands/typed_command.h"
 
 class type_command : public typed_command<"type"> {
 public:

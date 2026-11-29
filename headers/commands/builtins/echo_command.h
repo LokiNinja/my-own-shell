@@ -1,10 +1,9 @@
 #ifndef ECHO_COMMAND_H_
 #define ECHO_COMMAND_H_
 
-#include "../typed_command.h"
+#include "commands/typed_command.h"
 
 class echo_command : public typed_command<"echo"> {
-
 public:
 	echo_command() = default;
 	~echo_command() = default;

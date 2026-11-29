@@ -1,7 +1,7 @@
 #ifndef PWD_COMMAND_H_
 #define PWD_COMMAND_H_
 
-#include "../typed_command.h"
+#include "commands/typed_command.h"
 
 class pwd_command : public typed_command<"pwd"> {
 public:

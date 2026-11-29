@@ -4,7 +4,7 @@
 #include <array>
 #include <string_view>
 
-#include "../typed_command.h"
+#include "commands/typed_command.h"
 
 class complete_command : public typed_command<"complete"> {
 public:
