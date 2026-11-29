@@ -22,17 +22,6 @@ std::string file_descriptor::read() const {
 	return agg_output;
 }
 
-file_descriptor& file_descriptor::operator=(file_descriptor&& other) noexcept {
-	if (&other == this) {
-		return *this;
-	}
-
-	close();
-	descriptor = std::exchange(other.descriptor, -1);
-
-	return *this;
-}
-
 void file_descriptor::close() {
 	if (descriptor != -1) {
 		::close(descriptor);
