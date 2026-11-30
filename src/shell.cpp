@@ -10,6 +10,7 @@
 #include "lexer/lexer.h"
 #include "parser/parser.h"
 #include "completion/completion.h"
+#include "history/history.h"
 #include "commands/command_factory.h"
 #include "execution/background_registry.h"
 #include "execution/execution_context.h"
@@ -19,6 +20,7 @@
 void shell::run() {
 
 	completion::initialize_completion();
+	history::initialize_history();
 	
 	while (true) {
 
@@ -42,6 +44,8 @@ void shell::run() {
 
 		if (context.source == command_factory::EXIT)
 			break;
+
+		history::add_history(context.source);
 
 		auto tokens = lexer(context.source).tokenize();
 

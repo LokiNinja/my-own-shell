@@ -3,6 +3,8 @@
 #include <cerrno>
 #include <optional>
 #include <iostream>
+#include <ranges>
+#include <utility>
 
 #include "execution/external_command_runner.h"
 #include "posix/process_output.h"
@@ -65,12 +67,11 @@ namespace external_command_runner {
 		std::vector<pid_t> pids;
 		pids.reserve(pipeline.size());
 
-		for (int i = 0; i < pipeline.size(); i++) {
+		for (auto [index, command] : std::views::enumerate(std::as_const(pipeline))) {
 
-			const executable& command = pipeline[i];
 			auto [read, write] = posix_utilities::create_pipe();
 
-			auto wrapped_command = [&, i]() {
+			auto wrapped_command = [&, index]() {
 
 				std::optional<descriptor_redirect> read_pipe;
 				std::optional<descriptor_redirect> write_pipe;
@@ -79,7 +80,7 @@ namespace external_command_runner {
 					read_pipe.emplace(0, *previous_read);
 				}
 
-				if (i < pipeline.size() - 1) {
+				if (index < pipeline.size() - 1) {
 					write_pipe.emplace(1, write);
 				}
 
