@@ -33,6 +33,9 @@ void history_command::run(const std::vector<std::string>& arguments) {
 		else if (arguments[1] == flags::WRITE_HISTORY) {
 			history::write_history_to_file(file_name);
 		}
+		else if (arguments[1] == flags::APPEND_HISTORY) {
+			history::append_history_to_file(file_name);
+		}
 		
 		return;
 	}

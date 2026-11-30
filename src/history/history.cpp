@@ -47,4 +47,20 @@ namespace history {
 			);
 		}
 	}
+
+	void append_history_to_file(const std::string& file_name) {
+		static int cursor = 0;
+
+		int to_append = get_history().size() - cursor;
+
+		if (::append_history(to_append, file_name.c_str()) != 0) {
+			throw std::system_error(
+				errno,
+				std::generic_category(),
+				"write_history"
+			);
+		}
+
+		cursor += to_append;
+	}
 }
