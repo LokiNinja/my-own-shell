@@ -19,8 +19,6 @@ public:
 
 private:
     std::optional<std::string> get_input(std::string&& prompt) const;
-    void initialize_readline() const;
-    void update_jobs() const;
 };
 
 #endif

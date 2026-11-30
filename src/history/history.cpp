@@ -1,6 +1,7 @@
 #include <system_error>
 #include <filesystem>
 #include <iostream>
+#include <optional>
 
 #include "readline/history.h"
 
@@ -9,6 +10,11 @@
 
 namespace {
 	int cursor = 0;
+
+	bool valid_hist_file(std::optional<std::string> history_file) {
+		return history_file && !history_file->empty() &&
+			std::filesystem::is_regular_file(*history_file);
+	}
 }
 
 namespace history {
@@ -18,8 +24,7 @@ namespace history {
 
 		auto history_file = posix_utilities::get_env_var("HISTFILE");
 
-		if (history_file && !history_file->empty() &&
-			std::filesystem::is_regular_file(*history_file)) {
+		if (valid_hist_file(history_file)) {
 			
 			try {
 				read_history_from_file(*history_file);
@@ -31,6 +36,20 @@ namespace history {
 			cursor = get_history().size();
 		}
 
+	}
+
+	void shutdown_history() {
+		auto history_file = posix_utilities::get_env_var("HISTFILE");
+
+		if (valid_hist_file(history_file)) {
+
+			try {
+				write_history_to_file(*history_file);
+			}
+			catch (const std::system_error& err) {
+				std::cout << "failed to write history" << std::endl;
+			}
+		}
 	}
 
 	void add_history(const std::string& text) {

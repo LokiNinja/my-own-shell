@@ -42,8 +42,10 @@ void shell::run() {
 
 		string_utilities::trim(context.source);
 
-		if (context.source == command_factory::EXIT)
+		if (context.source == command_factory::EXIT) {
+			history::add_history(std::string(command_factory::EXIT));
 			break;
+		}
 
 		history::add_history(context.source);
 
@@ -60,6 +62,8 @@ void shell::run() {
 			std::cerr << ex.what() << std::endl;
 		}
 	}
+
+	history::shutdown_history();
 }
 
 std::optional<std::string> shell::get_input(std::string&& prompt) const {
