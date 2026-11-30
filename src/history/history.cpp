@@ -44,7 +44,7 @@ namespace history {
 		if (valid_hist_file(history_file)) {
 
 			try {
-				write_history_to_file(*history_file);
+				append_history_to_file(*history_file);
 			}
 			catch (const std::system_error& err) {
 				std::cout << "failed to write history" << std::endl;
