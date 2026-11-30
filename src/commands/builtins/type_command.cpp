@@ -19,7 +19,7 @@ namespace {
 void type_command::run(const std::vector<std::string>& arguments) {
 
 	if (arguments.size() != 2)
-		throw invalid_argument_count(NAME, { "command" });
+		throw invalid_arguments(NAME, { "command" });
 
 	bool is_builtin = check_builtins(arguments[1]);
 

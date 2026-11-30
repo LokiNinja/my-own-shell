@@ -1,3 +1,5 @@
+#include <system_error>
+
 #include "readline/history.h"
 
 #include "history/history.h"
@@ -24,5 +26,15 @@ namespace history {
 		}
 
 		return history_vector;
+	}
+
+	void add_history_from_file(const std::string& file_name) {
+		if (::read_history(file_name.c_str()) != 0) {
+			throw std::system_error(
+				errno,
+				std::generic_category(),
+				"read_history"
+			);
+		}
 	}
 }

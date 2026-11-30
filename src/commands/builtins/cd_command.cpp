@@ -19,7 +19,7 @@ namespace {
 void cd_command::run(const std::vector<std::string>& arguments) {
 	
 	if (arguments.size() != 2)
-		throw invalid_argument_count(NAME, { "directory" });
+		throw invalid_arguments(NAME, { "directory" });
 
 	std::string directory = arguments[1];
 	
