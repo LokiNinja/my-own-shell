@@ -1,13 +1,36 @@
 #include <system_error>
+#include <filesystem>
+#include <iostream>
 
 #include "readline/history.h"
 
 #include "history/history.h"
+#include "posix/posix_utilities.h"
+
+namespace {
+	int cursor = 0;
+}
 
 namespace history {
 
 	void initialize_history() {
 		::using_history();
+
+		auto history_file = posix_utilities::get_env_var("HISTFILE");
+
+		if (history_file && !history_file->empty() &&
+			std::filesystem::is_regular_file(*history_file)) {
+			
+			try {
+				read_history_from_file(*history_file);
+			}
+			catch (const std::system_error& err) {
+				std::cout << "failed to load history" << std::endl;
+			}
+			
+			cursor = get_history().size();
+		}
+
 	}
 
 	void add_history(const std::string& text) {
@@ -28,10 +51,12 @@ namespace history {
 		return history_vector;
 	}
 
-	void add_history_from_file(const std::string& file_name) {
-		if (::read_history(file_name.c_str()) != 0) {
+	void read_history_from_file(const std::string& file_name) {
+		auto result = ::read_history(file_name.c_str());
+
+		if (result != 0) {
 			throw std::system_error(
-				errno,
+				result,
 				std::generic_category(),
 				"read_history"
 			);
@@ -39,9 +64,10 @@ namespace history {
 	}
 
 	void write_history_to_file(const std::string& file_name) {
-		if (::write_history(file_name.c_str()) != 0) {
+		auto result = ::write_history(file_name.c_str());
+		if (result != 0) {
 			throw std::system_error(
-				errno,
+				result,
 				std::generic_category(),
 				"write_history"
 			);
@@ -49,13 +75,13 @@ namespace history {
 	}
 
 	void append_history_to_file(const std::string& file_name) {
-		static int cursor = 0;
 
 		int to_append = get_history().size() - cursor;
+		auto result = ::append_history(to_append, file_name.c_str());
 
-		if (::append_history(to_append, file_name.c_str()) != 0) {
+		if (result != 0) {
 			throw std::system_error(
-				errno,
+				result,
 				std::generic_category(),
 				"write_history"
 			);

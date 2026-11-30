@@ -7,6 +7,7 @@
 #include <utility>
 #include <iostream>
 #include <system_error>
+#include <optional>
 
 #include "execution/external_command_runner.h"
 
@@ -51,6 +52,16 @@ namespace posix_utilities {
 		}
 
 		return pid;
+	}
+
+	inline std::optional<std::string> get_env_var(const std::string& env) {
+		const char* env_raw = ::getenv(env.c_str());
+
+		if (!env_raw) {
+			return std::nullopt;
+		}
+
+		return env_raw;
 	}
 
 	inline void set_env_variables(const environment_variables& env) {
