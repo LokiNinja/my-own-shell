@@ -27,8 +27,11 @@ void history_command::run(const std::vector<std::string>& arguments) {
 
 		auto file_name = arguments[2];
 
-		if (arguments[1] == flags::READ_FILE) {
+		if (arguments[1] == flags::READ_HISTORY) {
 			history::add_history_from_file(file_name);
+		}
+		else if (arguments[1] == flags::WRITE_HISTORY) {
+			history::write_history_to_file(file_name);
 		}
 		
 		return;

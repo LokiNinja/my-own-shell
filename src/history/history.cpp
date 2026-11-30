@@ -37,4 +37,14 @@ namespace history {
 			);
 		}
 	}
+
+	void write_history_to_file(const std::string& file_name) {
+		if (::write_history(file_name.c_str()) != 0) {
+			throw std::system_error(
+				errno,
+				std::generic_category(),
+				"write_history"
+			);
+		}
+	}
 }

@@ -10,6 +10,7 @@ namespace history {
 	void add_history(const std::string& text);
 	std::vector<std::string> get_history();
 	void add_history_from_file(const std::string& file_name);
+	void write_history_to_file(const std::string& file_name);
 }
 
 #endif

@@ -22,8 +22,9 @@ public:
 
 private:
 	struct flags {
-		static constexpr std::string_view READ_FILE = "-r";
-		static constexpr std::array<std::string_view, 1> ALL = { READ_FILE };
+		static constexpr std::string_view READ_HISTORY = "-r";
+		static constexpr std::string_view WRITE_HISTORY = "-w";
+		static constexpr std::array<std::string_view, 2> ALL = { READ_HISTORY, WRITE_HISTORY };
 	};
 
 	void print_history(std::optional<int> num_entries);
