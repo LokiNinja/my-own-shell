@@ -12,6 +12,10 @@ file(GLOB_RECURSE SOURCE_FILES
 
 add_executable(shell ${SOURCE_FILES})
 
+target_compile_definitions(shell PRIVATE
+    $<$<CONFIG:Debug>:_GLIBCXX_ASSERTIONS>
+)
+
 target_include_directories(shell PRIVATE
     headers
 )
