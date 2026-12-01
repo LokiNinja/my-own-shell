@@ -3,6 +3,7 @@
 
 #include <string_view>
 #include <array>
+#include <regex>
 
 #include "commands/typed_command.h"
 
@@ -25,7 +26,10 @@ private:
 		static constexpr std::array<std::string_view, 1> ALL = { PRINT };
 	};
 
-	void print_variable(size_t pos, const std::vector<std::string>& arguments) const;
+	static inline const std::regex variable_regex {"^[a-zA-Z_][a-zA-Z0-9_]*$"};
+
+	void print_variable(size_t& pos, const std::vector<std::string>& arguments) const;
+	void declare_variable(size_t& arg_pos, const std::vector<std::string>& arguments) const;
 };
 
 #endif

@@ -5,6 +5,7 @@
 #include "commands/command_factory.h"
 #include "commands/command_exceptions.h"
 #include "variables/variable_registry.h"
+#include "utilities/string_utilities.h"
 
 namespace {
 	bool registered = []() -> bool {
@@ -14,21 +15,20 @@ namespace {
 }
 
 void declare_command::run(const std::vector<std::string>& arguments) {
-	size_t arg_pos = 0;
+	size_t arg_pos = 1;
 
-	while (arg_pos < arguments.size() && !std::ranges::contains(flags::ALL, arguments[arg_pos])) {
-		arg_pos++;
-	}
-
-	if (arg_pos == arguments.size())
-		return;
-
-	if (arguments[arg_pos] == flags::PRINT) {
-		print_variable(arg_pos, arguments);
+	while (arg_pos < arguments.size()) {
+	
+		if (arguments[arg_pos] == flags::PRINT) {
+			print_variable(arg_pos, arguments);
+		}
+		else {
+			declare_variable(arg_pos, arguments);
+		}
 	}
 }
 
-void declare_command::print_variable(size_t arg_pos, const std::vector<std::string>& arguments) const {
+void declare_command::print_variable(size_t& arg_pos, const std::vector<std::string>& arguments) const {
 
 	if (arg_pos + 1 >= arguments.size()) {
 		throw invalid_arguments(NAME, { flags::PRINT, "variable" });
@@ -36,12 +36,30 @@ void declare_command::print_variable(size_t arg_pos, const std::vector<std::stri
 
 	arg_pos++;
 
-	auto& registry = variable_registry::instance();
-	auto var = registry.get(arguments[arg_pos]);
+	auto var = variable_registry::instance().get(arguments[arg_pos]);
 
 	if (!var) {
 		std::cout << NAME << ": " << arguments[arg_pos] << ": not found" << std::endl;
 	}
+	else {
+		std::cout << NAME << " -- " << arguments[arg_pos] << "=\"" << *var << "\"" << std::endl;
+	}
+	
+	arg_pos++;
+}
+
+void declare_command::declare_variable(size_t& arg_pos, const std::vector<std::string>& arguments) const {
+	std::vector<std::string> split = string_utilities::split(arguments[arg_pos], '=');
+
+	if (split.size() != 2) {
+		std::cout << NAME << ": " << arguments[arg_pos] << " not a valid assignment" << std::endl;
+	}
+
+	if (!std::regex_search(split[0], variable_regex)) {
+		std::cout << NAME << " " << arguments[arg_pos] << " not a valid identifier" << std::endl;
+	}
+
+	variable_registry::instance().add(split[0], split[1]);
 
 	arg_pos++;
 }
