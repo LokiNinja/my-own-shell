@@ -56,7 +56,7 @@ void declare_command::declare_variable(size_t& arg_pos, const std::vector<std::s
 	}
 
 	if (!std::regex_search(split[0], variable_regex)) {
-		std::cout << NAME << " " << arguments[arg_pos] << " not a valid identifier" << std::endl;
+		std::cout << NAME << ": `" << arguments[arg_pos] << "': not a valid identifier" << std::endl;
 	}
 
 	variable_registry::instance().add(split[0], split[1]);
