@@ -9,12 +9,12 @@
 #include <functional>
 
 namespace string_utilities {
-
     template <std::forward_iterator It>
-    inline std::string join(It begin, It end, const char delimiter) {
+    inline std::string join(It begin, It end, std::string_view delimiter) {
 
-        if (begin == end)
+        if (begin == end) {
             return {};
+        }
 
         std::string result = *begin++;
 
@@ -39,11 +39,13 @@ namespace string_utilities {
     }
 
     inline std::string_view trim(std::string_view str) {
-        while (!str.empty() && std::isspace(static_cast<unsigned char>(str.front())))
+        while (!str.empty() && std::isspace(static_cast<unsigned char>(str.front()))) {
             str.remove_prefix(1);
+        }
 
-        while (!str.empty() && std::isspace(static_cast<unsigned char>(str.back())))
+        while (!str.empty() && std::isspace(static_cast<unsigned char>(str.back()))) {
             str.remove_suffix(1);
+        }
 
         return str;
     }
@@ -69,7 +71,6 @@ namespace string_utilities {
         char value[N];
 
         consteval fixed_string(const char(&str)[N]) {
-
             for (std::size_t i = 0; i < N; i++) {
                 value[i] = str[i];
             }
@@ -81,14 +82,12 @@ namespace string_utilities {
     };
 
     struct string_view_hasher {
-
         using is_transparent = void;
 
         std::size_t operator()(std::string_view to_hash) const {
             return std::hash<std::string_view>{}(to_hash);
         }
     };
-
 };
 
 #endif

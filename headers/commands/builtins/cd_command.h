@@ -7,7 +7,6 @@
 
 class cd_command : public typed_command<"cd"> {
 public:
-
 	cd_command() = default;
 	~cd_command() = default;
 

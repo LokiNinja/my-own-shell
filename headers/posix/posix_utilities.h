@@ -12,7 +12,6 @@
 #include "execution/external_command_runner.h"
 
 namespace posix_utilities {
-
     inline void exit_on_failure(int result, const char* operation) {
         if (result == -1) {
             std::perror(operation);

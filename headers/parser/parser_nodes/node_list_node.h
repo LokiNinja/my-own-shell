@@ -5,13 +5,9 @@
 
 #include "typed_parser_node.h"
 
-class node_list_node;
-
-using node_list_ptr = std::unique_ptr<node_list_node>;
-
-class node_list_node : public typed_parser_node<parser_node::parser_node_type::node_list> {
+class node_list_node :
+    public typed_parser_node<parser_node::parser_node_type::node_list> {
 public:
-
     node_list_node() = default;
     ~node_list_node() = default;
 
@@ -30,5 +26,7 @@ public:
 private:
     std::vector<parser_node_ptr> nodes;
 };
+
+using node_list_ptr = std::unique_ptr<node_list_node>;
 
 #endif

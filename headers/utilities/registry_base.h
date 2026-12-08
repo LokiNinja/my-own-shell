@@ -6,7 +6,9 @@
 #include <functional>
 
 
-template<typename K, typename V, typename Hash = std::hash<K>, typename Equal = std::equal_to<K>>
+template<typename K, typename V,
+	typename Hash = std::hash<K>,
+	typename Equal = std::equal_to<K>>
 class registry_base {
 public:
 	virtual ~registry_base() = default;
@@ -34,7 +36,6 @@ public:
 	bool remove(const K& key) {
 		return registry.erase(key) != 0;
 	}
-
 
 protected:
 	registry_base() = default;

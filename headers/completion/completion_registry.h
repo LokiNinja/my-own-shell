@@ -10,8 +10,9 @@
 #include "utilities/registry_base.h"
 #include "utilities/string_utilities.h"
 
-class completion_registry : public singleton<completion_registry>, public registry_base<std::string, std::string,
-	string_utilities::string_view_hasher, std::equal_to<>> {
+class completion_registry :
+	public singleton<completion_registry>,
+	public registry_base<std::string, std::string, string_utilities::string_view_hasher, std::equal_to<>> {
 	friend class singleton<completion_registry>;
 public:
 	completion_registry() = default;

@@ -11,12 +11,13 @@ using process_ptr = std::unique_ptr<process_output>;
 class process_pipeline {
 public:
 
-	explicit process_pipeline(process_ptr initial_process, process_output::wait_mode mode) : mode(mode) {
+	explicit process_pipeline(process_ptr initial_process,
+		process_output::wait_mode mode) : mode(mode) {
 		add_process(std::move(initial_process));
 	}
 
 	process_pipeline() = delete;
-	~process_pipeline();
+	~process_pipeline() = default;
 
 	process_pipeline(const process_pipeline&) = delete;
 	process_pipeline& operator=(const process_pipeline&) = delete;

@@ -7,18 +7,13 @@
 using token_span = std::pair<size_t, size_t>;
 
 class token {
-
 public:
 	enum class token_type {
 		word,
-		integer,
-		redirect_truncate,
-		redirect_append,
-		run_background,
 		pipe,
-		whitespace
+		whitespace,
+		literal
 	};
-
 
 	virtual ~token() = default;
 
@@ -35,9 +30,9 @@ public:
 	size_t get_end() const { return source_span.second;  }
 
 protected:
-	token() = default;
 	token_span source_span;
 
+	token() = default;
 };
 
 using token_ptr = std::unique_ptr<token>;

@@ -29,9 +29,9 @@ public:
 	}
 
 	int get() const noexcept { return descriptor; };
-
 	std::string read() const;
 	void close();
+
 private:
 	int descriptor;
 };

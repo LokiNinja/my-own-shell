@@ -5,10 +5,12 @@
 
 #include "typed_parser_node.h"
 
-class pipeline_node : public typed_parser_node<parser_node::parser_node_type::pipeline> {
+class pipeline_node :
+	public typed_parser_node<parser_node::parser_node_type::pipeline> {
 public:
-
-	pipeline_node(parser_node_ptr initial_command) { add_stage(std::move(initial_command)); }
+	explicit pipeline_node(parser_node_ptr initial_command) {
+		add_stage(std::move(initial_command));
+	}
 
 	pipeline_node() = delete;
 	~pipeline_node() = default;

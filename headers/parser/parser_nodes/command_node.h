@@ -2,14 +2,13 @@
 #define COMMAND_NODE_H_
 
 #include "typed_parser_node.h"
+#include "lexer/tokens.h"
+#include "word.h"
 
-class command_node;
-
-using command_node_ptr = std::unique_ptr<command_node>;
-
-class command_node : public typed_parser_node<parser_node::parser_node_type::command> {
+class command_node :
+	public typed_parser_node<parser_node::parser_node_type::command> {
 public:
-	explicit command_node(const std::string& base_command) { add_argument(base_command); }
+	explicit command_node(const word& name) { add_argument(name); }
 
 	command_node() = delete;
 	~command_node() = default;
@@ -21,11 +20,10 @@ public:
 	command_node& operator=(command_node&&) = delete;
 
 	void execute(execution_context& context) override;
-
-	void add_argument(const std::string& argument) { arguments.push_back(argument); }
+	void add_argument(const word& arg);
 
 private:
-	std::vector<std::string> arguments;
+	std::vector<word> arguments;
 };
 
 #endif

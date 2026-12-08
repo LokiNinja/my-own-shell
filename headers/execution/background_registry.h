@@ -26,13 +26,10 @@ struct background_job {
 using job_filter = std::function<bool(const background_job&)>;
 using job_comparator = std::function<bool(int, int)>;
 
-class background_registry : public singleton<background_registry>, public registry_base<int, background_job> {
+class background_registry :
+	public singleton<background_registry>,
+	public registry_base<int, background_job> {
 	friend class singleton<background_registry>;
-private:
-	static bool default_filter(const background_job&) {
-		return true;
-	}
-
 public:
 	background_registry() = default;
 	~background_registry() = default;
@@ -57,6 +54,10 @@ private:
 	void print(job_filter filter = default_filter) const;
 	void reap();
 	void flush();
+
+	static bool default_filter(const background_job&) {
+		return true;
+	}
 };
 
 #endif

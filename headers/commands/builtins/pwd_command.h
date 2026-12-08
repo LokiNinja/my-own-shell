@@ -14,7 +14,6 @@ public:
 	pwd_command(pwd_command&&) = delete;
 	pwd_command& operator=(pwd_command&&) = delete;
 
-
 	void run(const std::vector<std::string> &arguments) override;
 };
 

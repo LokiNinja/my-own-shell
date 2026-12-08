@@ -4,17 +4,8 @@
 
 #include "lexer/lexer.h"
 #include "lexer/tokens.h"
-#include "constants.h"
 #include "utilities/enum_utilities.h"
-
-//TODO: for debug only, remove
-#include <iostream>
-void print_tokens(const std::vector<token_ptr>& tokens) {
-	for (auto& ptr : tokens) {
-		std::cout << ptr->get_type() << " ";
-	}
-	std::cout << std::endl;
-}
+#include "constants.h"
 
 std::vector<token_ptr> lexer::tokenize() {
 	std::vector<token_ptr> tokens;
@@ -22,9 +13,7 @@ std::vector<token_ptr> lexer::tokenize() {
 	reset_state();
 
 	while (!at_end()) {
-
 		token_ptr current_token;
-
 		size_t token_start = current_pos;
 
 		if (std::isspace(static_cast<unsigned char>(current_character()))) {
@@ -40,15 +29,12 @@ std::vector<token_ptr> lexer::tokenize() {
 			current_token = consume_pipe();
 		}
 		else {
-			current_token = consume_word_or_int();
+			current_token = consume_word();
 		}
 
 		current_token->set_source_span({ token_start, current_pos });
-		
 		tokens.push_back(std::move(current_token));
 	}
-
-	//print_tokens(tokens);
 
 	return tokens;
 }
@@ -57,9 +43,18 @@ bool lexer::at_end() const {
 	return current_pos >= input.length();
 }
 
+bool lexer::is_variable() const {
+	auto next_char = peek();
+	return current_character() == constants::DOLLAR_SIGN
+		&& next_char
+		&& (std::isalpha(static_cast<unsigned char>(*next_char))
+			|| *next_char == constants::UNDERSCORE);
+}
+
 token_ptr lexer::consume_whitespace() {
 	int count = 0;
-	while (!at_end() && std::isspace(static_cast<unsigned int>(current_character()))) {
+	while (!at_end()
+		&& std::isspace(static_cast<unsigned int>(current_character()))) {
 		count++;
 		current_pos++;
 	}
@@ -75,50 +70,43 @@ void lexer::reset_state() {
 	current_pos = 0;
 }
 
-token_ptr lexer::consume_word_or_int() {
-
-	std::string next_word = consume_word();
-
-	bool is_all_digits = std::all_of(	next_word.begin(),
-										next_word.end(),
-										[](const char c) -> bool {
-											return std::isdigit(c);
-										});
-
-	if (is_all_digits) {
-		return std::make_unique<integer_token>(std::stoi(next_word));
-	}
-
-	return std::make_unique<word_token>(next_word);
-}
-
-std::string lexer::consume_word() {
-	std::string current_word;
+token_ptr lexer::consume_word() {
+	auto next_word = std::make_unique<word_token>();
 
 	while (!at_end() &&
 		!std::isspace(static_cast<unsigned char>(current_character())) &&
 		!std::ranges::contains(constants::WORD_DELIMETERS, current_character())) {
+		std::string current_segment;
+
+		if (is_variable()) {
+			consume_variable(current_segment);
+			next_word->add_segment(variable_segment{ current_segment });
+			continue;
+		}
 
 		if (current_character() == constants::SINGLE_QUOTE) {
-			consume_quotes(current_word);
+			consume_quotes(current_segment);
 		}
 		else if (current_character() == constants::DOUBLE_QUOTE) {
-			consume_double_quotes(current_word);
+			consume_double_quotes(current_segment);
 		}
 		else if (current_character() == constants::BACKSLASH) {
-			consume_escape_sequence(current_word, escape_mode::none);
+			consume_escape_sequence(current_segment, escape_mode::none);
 		}
 		else {
-			consume_characters(current_word);
+			consume_characters(current_segment);
 		}
+
+		next_word->add_segment(text_segment{ std::move(current_segment) });
 	}
-	return current_word;
+	return next_word;
 }
 
 void lexer::consume_quotes(std::string& token_string) {
 	current_pos++;
 
-	while (!at_end() && current_character() != constants::SINGLE_QUOTE) {
+	while (!at_end()
+		&& current_character() != constants::SINGLE_QUOTE) {
 		
 		if (current_character() == constants::BACKSLASH) {
 			consume_escape_sequence(token_string, escape_mode::single_quotes);
@@ -126,7 +114,6 @@ void lexer::consume_quotes(std::string& token_string) {
 		}
 
 		token_string += current_character();
-
 		current_pos++;
 	}
 
@@ -138,14 +125,12 @@ void lexer::consume_double_quotes(std::string& token_string) {
 	current_pos++;
 	
 	while (!at_end() && current_character() != constants::DOUBLE_QUOTE) {
-		
 		if (current_character() == constants::BACKSLASH) {
 			consume_escape_sequence(token_string, escape_mode::double_quotes);
 			continue;
 		}
 		
 		token_string += current_character();
-		
 		current_pos++;
 	}
 	
@@ -153,43 +138,51 @@ void lexer::consume_double_quotes(std::string& token_string) {
 		current_pos++;
 }
 
+void lexer::consume_variable(std::string& token_string) {
+	current_pos++;
+	token_string += current_character();
+	current_pos++;
+	
+	while (!at_end()
+		&& (isalnum(static_cast<unsigned char>(current_character())) 
+			|| current_character() == constants::UNDERSCORE)) {
+		token_string += current_character();
+		current_pos++;
+	}
+}
+
 void lexer::consume_characters(std::string& token_string) {
 	while (	!at_end() && !std::isspace(static_cast<unsigned char>(current_character())) 
 			&& !std::ranges::contains(constants::QUOTES, current_character())
-			&& !std::ranges::contains(constants::WORD_DELIMETERS, current_character())) {
-		
+			&& !std::ranges::contains(constants::WORD_DELIMETERS, current_character())
+			&& current_character() != constants::DOLLAR_SIGN) {
 		if (current_character() == constants::BACKSLASH) {
 			consume_escape_sequence(token_string, escape_mode::none);
 			continue;
 		}
 		
 		token_string += current_character();
-		
 		current_pos++;
 	}
 }
 
 token_ptr lexer::consume_run_background() {
-	
 	current_pos++;
-
-	return std::make_unique<run_background_token>();
+	return std::make_unique<literal_token>(literal_token::literal_type::run_background);
 }
 
 token_ptr lexer::consume_pipe() {
-
 	current_pos++;
-
-	return std::make_unique<pipe_token>();
+	return std::make_unique<literal_token>(literal_token::literal_type::pipe);
 }
 
 token_ptr lexer::consume_redirect() {
 	current_pos++;
 	if (current_character() == constants::GREATER_THAN) {
 		current_pos++;
-		return std::make_unique<redirect_append_token>();
+		return std::make_unique<literal_token>(literal_token::literal_type::redirect_append);
 	}
-	return std::make_unique<redirect_truncate_token>();
+	return std::make_unique<literal_token>(literal_token::literal_type::redirect_truncate);
 }
 
 void lexer::consume_escape_sequence(std::string& token_string, escape_mode mode) {

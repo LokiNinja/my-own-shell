@@ -5,15 +5,14 @@
 
 #include "typed_parser_node.h"
 
-class run_background_node;
-
-using run_background_ptr = std::unique_ptr<run_background_node>;
 using source_span = std::pair<size_t, size_t>;
 
-class run_background_node : public typed_parser_node<parser_node::parser_node_type::run_background> {
+class run_background_node :
+	public typed_parser_node<parser_node::parser_node_type::run_background> {
 public:
 
-	run_background_node(parser_node_ptr node, source_span span) : node(std::move(node)), span(span) {}
+	run_background_node(parser_node_ptr node, source_span span) :
+		node(std::move(node)), span(span) {}
 
 	run_background_node() = delete;
 	~run_background_node() = default;
@@ -31,5 +30,6 @@ private:
 	source_span span;
 };
 
+using run_background_ptr = std::unique_ptr<run_background_node>;
 
 #endif

@@ -24,7 +24,7 @@ private:
 		static constexpr std::string_view PRINT = "-p";
 		static constexpr std::string_view COMPLETE = "-C";
 		static constexpr std::string_view REMOVE = "-r";
-		static constexpr std::array<std::string_view, 3> ALL = { PRINT, COMPLETE, REMOVE };
+		static constexpr std::array ALL { PRINT, COMPLETE, REMOVE };
 	};
 
 	void print(size_t arg_pos, const std::vector<std::string>& arguments) const;

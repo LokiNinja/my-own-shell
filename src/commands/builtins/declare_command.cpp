@@ -1,5 +1,6 @@
 #include <memory>
 #include <iostream>
+#include <stdexcept>
 
 #include "commands/builtins/declare_command.h"
 #include "commands/command_factory.h"
@@ -55,11 +56,12 @@ void declare_command::declare_variable(size_t& arg_pos, const std::vector<std::s
 		std::cout << NAME << ": " << arguments[arg_pos] << " not a valid assignment" << std::endl;
 	}
 
-	if (!std::regex_search(split[0], variable_regex)) {
+	try {
+		variable_registry::instance().add_variable(split[0], split[1]);
+	}
+	catch(std::exception& e) {
 		std::cout << NAME << ": `" << arguments[arg_pos] << "': not a valid identifier" << std::endl;
 	}
-
-	variable_registry::instance().add(split[0], split[1]);
 
 	arg_pos++;
 }

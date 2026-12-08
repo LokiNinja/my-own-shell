@@ -14,7 +14,6 @@ public:
 	type_command(type_command&&) = delete;
 	type_command& operator=(type_command&&) = delete;
 
-
 	void run(const std::vector<std::string>& arguments) override;
 
 private:

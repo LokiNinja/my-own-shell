@@ -13,7 +13,7 @@ namespace completion {
 	namespace {
 
 		template <std::size_t N>
-		constexpr auto array_to_c_string(const std::array<const char, N>& chars) {
+		constexpr auto array_to_c_string(const std::array<char, N>& chars) {
 			std::array<char, N + 1> result{};
 
 			for (std::size_t i = 0; i < N; ++i) {

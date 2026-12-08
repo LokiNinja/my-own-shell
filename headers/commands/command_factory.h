@@ -13,7 +13,9 @@
 
 using command_creator = std::function<command_ptr()>;
 
-class command_factory : public singleton<command_factory>, public registry_base<std::string_view, command_creator> {
+class command_factory :
+	public singleton<command_factory>,
+	public registry_base<std::string_view, command_creator> {
 	friend class singleton<command_factory>;
 public:
 	command_factory() = default;

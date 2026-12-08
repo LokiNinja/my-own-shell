@@ -5,7 +5,6 @@
 
 template<token::token_type node_type_value>
 class typed_token : public token {
-
 public:
 	static constexpr token::token_type TYPE = node_type_value;
 

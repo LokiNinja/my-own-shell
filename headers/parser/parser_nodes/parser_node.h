@@ -20,7 +20,6 @@ public:
 		pipeline
 	};
 
-
 	virtual ~parser_node() = default;
 
 	parser_node(const parser_node&) = delete;

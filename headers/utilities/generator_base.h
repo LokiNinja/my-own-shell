@@ -1,26 +1,25 @@
-#ifndef SHELL_GENERATOR_H_
-#define SHELL_GENERATOR_H_
+#ifndef GENERATOR_BASE_H_
+#define GENERATOR_BASE_H_
+
 #include <generator>
 #include <string>
 #include <optional>
 #include <utility>
 
 template <typename T, typename N>
-class shell_generator {
+class generator_base {
 public:
-
 	using generator_type = std::generator<T>;
-
 	using iterator_type = decltype(std::declval<generator_type&>().begin());
 
-	shell_generator() = delete;
-	virtual ~shell_generator() = default;
+	generator_base() = delete;
+	virtual ~generator_base() = default;
 
-	shell_generator(const shell_generator&) = delete;
-	shell_generator& operator=(const shell_generator&) = delete;
+	generator_base(const generator_base&) = delete;
+	generator_base& operator=(const generator_base&) = delete;
 
-	shell_generator(shell_generator&&) = delete;
-	shell_generator& operator=(shell_generator&&) = delete;
+	generator_base(generator_base&&) = delete;
+	generator_base& operator=(generator_base&&) = delete;
 
 	std::optional<T> next() {
 
@@ -51,11 +50,11 @@ public:
 	}
 
 protected:
-	virtual generator_type generate() const = 0;
-
-	shell_generator(N seed) : seed(std::move(seed)) {}
-
 	const N& get_seed() const { return seed; }
+
+	generator_base(N seed) : seed(std::move(seed)) {}
+
+	virtual generator_type generate() const = 0;
 
 private:
 	// Workaround for GCC 14.2 libstdc++ std::generator

@@ -4,14 +4,12 @@
 #include <memory>
 #include <string>
 
-#include "utilities/shell_generator.h"
+#include "utilities/generator_base.h"
 
 namespace completion {
-
-    using completion_ptr = std::unique_ptr<shell_generator<std::string, std::string>>;
+    using completion_ptr = std::unique_ptr<generator_base<std::string, std::string>>;
 
     void initialize_completion();
-
 }
 
 #endif

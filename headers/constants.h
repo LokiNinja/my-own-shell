@@ -2,36 +2,38 @@
 #define CONSTANTS_H
 
 #include <array>
+
 #include "lexer/tokens.h"
 
 namespace constants {
-
 	constexpr char SINGLE_QUOTE = '\'';
 	constexpr char DOUBLE_QUOTE = '\"';
 	constexpr char BACKSLASH = '\\';
 	constexpr char GREATER_THAN = '>';
 	constexpr char AMPERSAND = '&';
 	constexpr char PIPE = '|';
+	constexpr char DOLLAR_SIGN = '$';
+	constexpr char UNDERSCORE = '_';
 
-	constexpr std::array<const char, 2> QUOTES = {	
+	constexpr std::array QUOTES {	
 		SINGLE_QUOTE,
 		DOUBLE_QUOTE
 	};
 
-	constexpr std::array<const char, 2> DOUBLE_QUOTE_ESCAPE_SEQUENCES = {
+	constexpr std::array DOUBLE_QUOTE_ESCAPE_SEQUENCES {
 		DOUBLE_QUOTE,
 		BACKSLASH
 	};
 
-	constexpr std::array<const char, 3> WORD_DELIMETERS = {
+	constexpr std::array WORD_DELIMETERS {
 		GREATER_THAN,
 		AMPERSAND,
 		PIPE
 	};
 
-	constexpr std::array<token::token_type, 2> COMMAND_LIST_DELIMETERS = {
-		run_background_token::TYPE,
-		pipe_token::TYPE
+	constexpr std::array COMMAND_LIST_DELIMETERS{
+		literal_token::literal_type::run_background,
+		literal_token::literal_type::pipe
 	};
 }
 

@@ -14,14 +14,17 @@ public:
 		no_wait
 	};
 
+	process_output(file_descriptor&& descriptor, pid_t process_id,
+		wait_mode mode = wait_mode::wait) noexcept :
+		descriptor(std::move(descriptor)),
+		process_id(process_id),
+		mode(mode) {}
+
 	process_output() = delete;
 	~process_output() noexcept;
 
-	process_output(file_descriptor&& descriptor, pid_t process_id, wait_mode mode = wait_mode::wait) noexcept
-		: descriptor(std::move(descriptor)), process_id(process_id), mode(mode) {}
-
-	process_output(process_output&& other) noexcept
-		: mode(other.mode),
+	process_output(process_output&& other) noexcept :
+		mode(other.mode),
 		descriptor(std::move(other.descriptor)),
 		process_id(std::exchange(other.process_id, -1)) {}
 
@@ -34,11 +37,11 @@ public:
 	pid_t get_process_id() const { return process_id; }
 
 private:
-	void wait();
-
 	wait_mode mode;
 	file_descriptor descriptor;
 	pid_t process_id;
+
+	void wait();
 };
 
 #endif

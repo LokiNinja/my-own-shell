@@ -4,10 +4,11 @@
 #include <string>
 
 #include "typed_parser_node.h"
+#include "word.h"
 
-class redirect_node : public typed_parser_node<parser_node::parser_node_type::redirect> {
+class redirect_node :
+	public typed_parser_node<parser_node::parser_node_type::redirect> {
 public:
-
 	enum class file_mode {
 		truncate,
 		append
@@ -18,8 +19,10 @@ public:
 		standard_error = 2
 	};
 
-	redirect_node(parser_node_ptr command, const std::string& filename, int descriptor, file_mode mode)
-		: command(std::move(command)), filename(filename), descriptor(descriptor), mode(mode) {}
+	redirect_node(parser_node_ptr command, const word& filename,
+		int descriptor, file_mode mode) :
+		command(std::move(command)), filename(filename),
+		descriptor(descriptor), mode(mode) {}
 
 	redirect_node() = delete;
 	~redirect_node() = default;
@@ -34,7 +37,7 @@ public:
 
 private:
 	parser_node_ptr command;
-	const std::string filename;
+	word filename;
 	int descriptor;
 	file_mode mode;
 };

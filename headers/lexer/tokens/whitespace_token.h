@@ -7,7 +7,8 @@
 #undef whitespace_token
 #endif
 
-class whitespace_token : public typed_token<token::token_type::whitespace> {
+class whitespace_token :
+	public typed_token<token::token_type::whitespace> {
 public:
 	explicit whitespace_token(int count) : count(count) {}
 

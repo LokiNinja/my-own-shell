@@ -8,7 +8,6 @@
 
 class command {
 public:
-
 	virtual ~command() = default;
 
 	command(const command&) = delete;
@@ -18,7 +17,6 @@ public:
 	command& operator=(command&&) = delete;
 
 	virtual void run(const std::vector<std::string>& arguments) = 0;
-
 	virtual std::string_view get_name() const = 0;
 
 protected:

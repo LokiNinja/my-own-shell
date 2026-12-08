@@ -84,6 +84,7 @@ namespace history {
 
 	void write_history_to_file(const std::string& file_name) {
 		auto result = ::write_history(file_name.c_str());
+		
 		if (result != 0) {
 			throw std::system_error(
 				result,

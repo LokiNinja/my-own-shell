@@ -12,7 +12,8 @@ public:
 
 class command_not_found : public command_error {
 public:
-    explicit command_not_found(std::string_view command_name) : command_error(build_message(command_name)) {}
+    explicit command_not_found(std::string_view command_name) :
+        command_error(build_message(command_name)) {}
 
 private:
     static std::string build_message(std::string_view command_name) {
@@ -27,11 +28,10 @@ public:
         command_error(build_message(command_name, argument_names)) {}
 
 private:
-    static std::string build_message(std::string_view command_name,
+    static std::string build_message(std::string_view command_name, 
         const std::vector<std::string_view>& argument_names) {
-
         std::string message = "invalid arguments. usage: " + std::string(command_name);
-
+        
         std::ranges::for_each(argument_names, [&message](std::string_view next_argument) {
             message += " <" + std::string(next_argument) + ">";
         });
