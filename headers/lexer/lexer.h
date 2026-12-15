@@ -5,17 +5,14 @@
 #include <span>
 #include <optional>
 #include <vector>
+#include <functional>
 
 #include "tokens/token.h"
 
+using lexer_predicate = std::function<bool(const char)>;
+
 class lexer {
 public:
-	enum class escape_mode {
-		none,
-		single_quotes,
-		double_quotes
-	};
-
 	explicit lexer(std::string& input) : input(input) {}
 
 	lexer() = delete;
@@ -34,16 +31,18 @@ private:
 	size_t current_pos = 0;
 
 	bool at_end() const;
-	bool is_variable() const;
+	bool is_expansion() const;
+	bool consume_escape_sequence(std::string& token_string, lexer_predicate predicate);
 	const char current_character() const;
-	std::optional<const char> peek() const;
+	std::optional<const char> peek(size_t n = 1) const;
 	
 	void reset_state();
-	void consume_variable(std::string& token_string);
+	void consume_expansion(std::string& token_string);
 	void consume_quotes(std::string& token_string);
 	void consume_double_quotes(std::string& token_string);
 	void consume_characters(std::string& token_string);
-	void consume_escape_sequence(std::string& token_string, escape_mode mode);
+	void consume_brackets(std::string& token_string);
+	void consume_while(std::string& token_string, lexer_predicate condition, lexer_predicate escape_predicate);
 	void escape_one(std::string& token_string);
 	
 	token_ptr consume_redirect();

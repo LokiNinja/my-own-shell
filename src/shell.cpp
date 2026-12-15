@@ -49,12 +49,12 @@ void shell::run() {
 
 		history::add_history(context.source);
 
-		auto tokens = lexer(context.source).tokenize();
-
-		if (tokens.empty())
-			continue;
-
 		try {
+			auto tokens = lexer(context.source).tokenize();
+
+			if (tokens.empty())
+				continue;
+
 			auto root = parser(tokens).parse();
 			root->execute(context);
 		}

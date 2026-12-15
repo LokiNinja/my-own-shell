@@ -14,6 +14,8 @@ namespace constants {
 	constexpr char PIPE = '|';
 	constexpr char DOLLAR_SIGN = '$';
 	constexpr char UNDERSCORE = '_';
+	constexpr char OPEN_BRACKET = '{';
+	constexpr char CLOSE_BRACKET = '}';
 
 	constexpr std::array QUOTES {	
 		SINGLE_QUOTE,
@@ -25,10 +27,16 @@ namespace constants {
 		BACKSLASH
 	};
 
-	constexpr std::array WORD_DELIMETERS {
+	constexpr std::array NODE_LITERALS {
 		GREATER_THAN,
 		AMPERSAND,
 		PIPE
+	};
+
+	constexpr std::array EXPANSION_LITERALS {
+		OPEN_BRACKET,
+		CLOSE_BRACKET,
+		DOLLAR_SIGN
 	};
 
 	constexpr std::array COMMAND_LIST_DELIMETERS{

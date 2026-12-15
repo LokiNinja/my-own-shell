@@ -1,6 +1,7 @@
 
 #include <ranges>
 #include <variant>
+#include <stdexcept>
 
 #include "utilities/string_utilities.h"
 #include "variables/variable_registry.h"
@@ -8,9 +9,11 @@
 
 namespace variable_utilities {
 	std::string expand(const word& to_expand) {
+		
 		auto expanded_word = to_expand
 			| std::views::transform([](const segment& seg) -> std::string {
 				if (const auto* variable = std::get_if<variable_segment>(&seg)) {
+
 					auto value = variable_registry::instance().get(variable->name);
 
 					if (!value || (*value).empty()) {

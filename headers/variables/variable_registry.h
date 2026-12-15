@@ -22,6 +22,7 @@ public:
 	variable_registry& operator=(variable_registry&&) = delete;
 
 	void add_variable(const std::string& name, const std::string& value);
+	bool is_valid_name(const std::string& name) const;
 
 protected:
 	using registry_base<std::string, std::string>::add;
