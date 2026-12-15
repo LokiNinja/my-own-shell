@@ -10,8 +10,6 @@
 #include "posix/process_output.h"
 
 void command_node::execute(execution_context& context) {
-	auto base_command_name = variable_utilities::expand(arguments[0]);
-	auto command_to_execute = command_factory::instance().get_command(base_command_name);
 	auto expanded_arguments = variable_utilities::expand_all(arguments);
 	auto filtered = expanded_arguments 
 		| std::views::filter([](const std::string& value) {
@@ -19,6 +17,12 @@ void command_node::execute(execution_context& context) {
 		})
 		| std::ranges::to<std::vector>();
 
+	if (filtered.empty()) {
+		return;
+	}
+	
+	auto command_to_execute = command_factory::instance().get_command(filtered[0]);
+	
 	process_output::wait_mode wait_mode = context.is_background ?
 		process_output::wait_mode::no_wait :
 		process_output::wait_mode::wait;

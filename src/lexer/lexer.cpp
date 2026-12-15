@@ -95,9 +95,13 @@ token_ptr lexer::consume_word() {
 			consume_double_quotes(current_segment);
 		}
 		else if (current_character() == constants::BACKSLASH) {
-			consume_escape_sequence(current_segment, [](const char c) {
-				return true;
-			});
+			if (!consume_escape_sequence(current_segment,
+				[](const char c) {
+					return true;
+				})) {
+				current_segment += current_character();
+				current_pos++;
+			}
 		}
 		else {
 			consume_characters(current_segment);

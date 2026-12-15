@@ -54,6 +54,7 @@ void declare_command::declare_variable(size_t& arg_pos, const std::vector<std::s
 
 	if (split.size() != 2) {
 		std::cout << NAME << ": " << arguments[arg_pos] << " not a valid assignment" << std::endl;
+		return;
 	}
 
 	try {

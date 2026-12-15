@@ -3,11 +3,12 @@
 
 #include <string>
 #include <vector>
+#include <optional>
 
 #include "word.h"
 
 namespace variable_utilities {
-	std::string expand(const word& to_expand);
+	std::optional<std::string> expand(const word& to_expand);
 	std::vector<std::string> expand_all(const std::vector<word>& words);
 }
 

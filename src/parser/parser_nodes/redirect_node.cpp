@@ -18,7 +18,12 @@ void redirect_node::execute(execution_context& context) {
 	}
 	
 	auto expanded_filename = variable_utilities::expand(filename);
-	int output_descriptor = ::open(expanded_filename.c_str(),
+	
+	if (!expanded_filename) {
+		throw std::runtime_error("ambiguous redirect");
+	}
+
+	int output_descriptor = ::open(expanded_filename->c_str(),
 		flags, MODE);
 
 	if (output_descriptor == -1) {

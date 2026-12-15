@@ -8,7 +8,7 @@
 #include "variables/variable_utilities.h"
 
 namespace variable_utilities {
-	std::string expand(const word& to_expand) {
+	std::optional<std::string> expand(const word& to_expand) {
 		
 		auto expanded_word = to_expand
 			| std::views::transform([](const segment& seg) -> std::string {
@@ -16,8 +16,8 @@ namespace variable_utilities {
 
 					auto value = variable_registry::instance().get(variable->name);
 
-					if (!value || (*value).empty()) {
-						return "";
+					if (!value) {
+						return std::nullopt;
 					}
 
 					return *value;
@@ -32,6 +32,12 @@ namespace variable_utilities {
 	std::vector<std::string> expand_all(const std::vector<word>& words) {
 		return words
 			| std::views::transform(expand)
+			| std::views::filter([](const auto& value) {
+					return value.has_value();
+				})
+			| std::views::transform([](auto value) {
+					return std::move(value).value();
+				})
 			| std::ranges::to<std::vector>();
 	}
 }
