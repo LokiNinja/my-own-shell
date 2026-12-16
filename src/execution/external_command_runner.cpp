@@ -23,7 +23,12 @@ namespace external_command_runner {
 			if (pid == 0) {
 				posix_utilities::set_env_variables(env);
 
-				command();
+				try {
+					command();
+				}
+				catch (const std::exception& e) {
+					std::cerr << e.what() << std::endl;
+				}
 				
 				std::cout.flush();
 				std::cerr.flush();
@@ -78,6 +83,7 @@ namespace external_command_runner {
 
 				if (previous_read) {
 					read_pipe.emplace(0, *previous_read);
+					previous_read->close();
 				}
 
 				if (index < pipeline.size() - 1) {

@@ -69,10 +69,8 @@ namespace posix_utilities {
 		}
 	}
 
-	inline int wait_for_process(pid_t pid) {
-		int status;
-
-		while (::waitpid(pid, &status, 0) == -1) {
+	inline void wait_for_process(pid_t process_id) {
+		while (::waitpid(process_id, nullptr, 0) == -1) {
 			if (errno == EINTR) {
 				continue;
 			}
@@ -83,8 +81,6 @@ namespace posix_utilities {
 				"waitpid"
 			);
 		}
-
-		return status;
 	}
 }
 
