@@ -17,6 +17,8 @@ void run_background_node::execute(execution_context& context) {
 
 	node->execute(context);
 
+	context.is_background = false;
+
 	if (context.process_id == -1) {
 		return;
 	}
@@ -26,6 +28,4 @@ void run_background_node::execute(execution_context& context) {
 	const auto& job = registry.add_job(context.process_id, command);
 	
 	std::cout << "[" << job.id << "] " << job.pid << std::endl;
-
-	context.is_background = false;
 }
