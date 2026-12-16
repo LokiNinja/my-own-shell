@@ -21,7 +21,7 @@ public:
 		mode(mode) {}
 
 	process_output() = delete;
-	~process_output();
+	~process_output() noexcept ;
 
 	process_output(process_output&& other) noexcept :
 		mode(other.mode),

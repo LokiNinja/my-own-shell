@@ -90,7 +90,7 @@ parser_node_ptr parser::parse_command_name() {
 	
 	advance();	
 	
-	return std::make_unique<command_node>(command_name);;
+	return std::make_unique<command_node>(command_name);
 }
 
 void parser::parse_argument(command_node& command) {

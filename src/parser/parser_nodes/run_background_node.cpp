@@ -11,10 +11,15 @@
 void run_background_node::execute(execution_context& context) {
 
 	context.is_background = true;
+	context.process_id = -1;
 
 	auto& registry = background_registry::instance();
 
 	node->execute(context);
+
+	if (context.process_id == -1) {
+		return;
+	}
 
 	std::string command = context.source.substr(span.first, span.second - span.first - 1);
 
